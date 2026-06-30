@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/wikidisputes/schemas/v0.1.0/discourse_controls.schema.json",
+  "title": "Discourse Controls Structured Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "unit_id",
+    "task",
+    "codebook_version",
+    "primary_label_present",
+    "labels",
+    "confidence",
+    "evidence_spans",
+    "short_rationale",
+    "unclear",
+    "parse_warnings"
+  ],
+  "properties": {
+    "unit_id": {"type": "string", "minLength": 1},
+    "task": {"const": "discourse_controls"},
+    "codebook_version": {"const": "v0.1.0"},
+    "primary_label_present": {"type": "boolean"},
+    "labels": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/label"},
+      "uniqueItems": true
+    },
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "evidence_spans": {
+      "type": "array",
+      "description": "Short exact excerpts from the target utterance; do not include chain-of-thought.",
+      "items": {"type": "string", "minLength": 1, "maxLength": 240},
+      "maxItems": 8
+    },
+    "short_rationale": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "One or two concise sentences. Do not include hidden reasoning or chain-of-thought."
+    },
+    "unclear": {"type": "boolean"},
+    "parse_warnings": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 200}
+    }
+  },
+  "$defs": {
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label_id",
+        "label_name",
+        "value",
+        "subdimension",
+        "evidence_span",
+        "confidence"
+      ],
+      "properties": {
+        "label_id": {"type": "string", "minLength": 1},
+        "label_name": {
+          "enum": [
+            "ad_hominem_ad_argument",
+            "name_calling_personal_attack",
+            "repeated_argument",
+            "process_complaint",
+            "off_topic_diversion",
+            "rhetorical_question",
+            "genuine_clarification_question",
+            "policy_invocation",
+            "exit_bailing_out",
+            "abstain_unclear"
+          ]
+        },
+        "value": {"type": "boolean"},
+        "subdimension": {
+          "enum": [
+            "incivility",
+            "argument_dynamics",
+            "process_dynamics",
+            "scope_dynamics",
+            "abstain_unclear"
+          ]
+        },
+        "evidence_span": {"type": "string", "maxLength": 240},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}
