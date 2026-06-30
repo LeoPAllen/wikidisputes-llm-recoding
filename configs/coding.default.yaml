@@ -1,0 +1,53 @@
+# Default local coding config. Uses committed synthetic fixtures only.
+
+version: 1
+run_name: synthetic_default
+
+inputs:
+  units_path: tests/fixtures/synthetic_units.csv
+  gold_path: tests/fixtures/synthetic_gold.csv
+  source_files_config: configs/source_files.example.yaml
+  paths_config: configs/paths.example.yaml
+
+codebook:
+  version: v0.1.0
+  manifest_path: codebooks/manifest.yaml
+  files:
+    - codebooks/v0.1.0/knowledge_staking.md
+    - codebooks/v0.1.0/knowledge_integration.md
+    - codebooks/v0.1.0/discourse_controls.md
+    - codebooks/v0.1.0/wikitactics_bridge.md
+    - codebooks/v0.1.0/examples.jsonl
+
+schemas:
+  knowledge_staking: schemas/v0.1.0/knowledge_staking.schema.json
+  knowledge_integration: schemas/v0.1.0/knowledge_integration.schema.json
+  discourse_controls: schemas/v0.1.0/discourse_controls.schema.json
+
+prompt_files: []
+
+tasks:
+  knowledge_staking:
+    model_profile: local_no_api
+    schema: knowledge_staking
+  knowledge_integration:
+    model_profile: local_no_api
+    schema: knowledge_integration
+  discourse_controls:
+    model_profile: local_no_api
+    schema: discourse_controls
+
+model_profiles:
+  local_no_api:
+    provider: none
+    model: deterministic_local_placeholder
+    api_enabled: false
+
+cost_controls:
+  max_units: 20
+  max_retries: 0
+  max_estimated_cost_usd: 0
+
+write_policy:
+  allow_writes_outside_repo: false
+  output_dir: outputs/

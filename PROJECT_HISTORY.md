@@ -2,6 +2,21 @@
 
 ## 2026-06-30
 
+- Branch: `codex/08-config-system`.
+- Files touched: `configs/coding.default.yaml`, `configs/coding.tiny_real.example.yaml`, `configs/paths.example.yaml`, `src/wikidisputes_coding/config.py`, `src/wikidisputes_coding/cli.py`, `tests/test_config.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added committed coding configs that separate run configuration from local path configuration: `coding.default.yaml` uses synthetic fixtures, and `coding.tiny_real.example.yaml` uses repo-local tiny-real fixtures if built.
+- Added a config validator that checks required inputs, codebook files, schema files, configured prompt files, task model profiles, cost controls, secret-like keys, and `write_policy.allow_writes_outside_repo=false`.
+- Added `wikicode validate-config --config PATH` while preserving `wikicode validate-paths --paths-config PATH`.
+- Updated `paths.example.yaml` with config policy metadata while keeping `configs/paths.local.yaml` ignored and local-only.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/08-config-system`, `.venv/bin/wikicode validate-config --config configs/coding.default.yaml`, `wikicode validate-config --config configs/coding.default.yaml`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, `git status --short`, secret-pattern scan, and `git check-ignore -v configs/paths.local.yaml`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `35 passed`.
+- CLI status: plain `wikicode ...` failed because the console script is not on PATH in this shell; `.venv/bin/wikicode validate-config --config configs/coding.default.yaml` passed.
+- Verification: no API/provider implementation was added, no API keys are stored in config, tests do not create `configs/paths.local.yaml`, and actual sibling raw data paths remain in path/source-file configs rather than hard-coded source code.
+- Unresolved issues: the YAML reader intentionally supports the simple committed config subset rather than full YAML.
+- Next step: add a CLI command for schema/codebook hash validation once runtime workflows are ready.
+
+## 2026-06-30
+
 - Branch: `codex/07-structured-schemas`.
 - Files touched: `schemas/v0.1.0/knowledge_staking.schema.json`, `schemas/v0.1.0/knowledge_integration.schema.json`, `schemas/v0.1.0/discourse_controls.schema.json`, `src/wikidisputes_coding/models.py`, `tests/test_schemas.py`, `pyproject.toml`, and `PROJECT_HISTORY.md`.
 - Added JSON structured-output schemas for knowledge staking, knowledge integration, and discourse controls.

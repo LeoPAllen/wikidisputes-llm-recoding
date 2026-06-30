@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from wikidisputes_coding import __version__
+from wikidisputes_coding.config import format_validation_result, validate_config
 from wikidisputes_coding.external_paths import (
     DEFAULT_PATHS_CONFIG,
     read_external_paths,
@@ -32,6 +33,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Local YAML config to validate. Missing config is allowed.",
     )
 
+    validate_config_parser = subparsers.add_parser(
+        "validate-config",
+        help="Validate a coding run config.",
+    )
+    validate_config_parser.add_argument(
+        "--config",
+        required=True,
+        help="Coding config YAML file to validate.",
+    )
+
     return parser
 
 
@@ -43,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         return doctor()
     if args.command == "validate-paths":
         return validate_paths(Path(args.paths_config))
+    if args.command == "validate-config":
+        return validate_config_command(Path(args.config))
 
     parser.print_help()
     return 0
@@ -80,6 +93,13 @@ def validate_paths(paths_config: Path) -> int:
 
     print("status: ok")
     return 0
+
+
+def validate_config_command(config_path: Path) -> int:
+    result = validate_config(config_path)
+    print(format_validation_result(result))
+    return 0 if result.ok else 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
