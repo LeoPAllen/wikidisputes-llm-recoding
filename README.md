@@ -28,11 +28,30 @@ cp configs/paths.example.yaml configs/paths.local.yaml
 
 Then edit `configs/paths.local.yaml` for your machine. The local file is ignored by git.
 
+Install the package for local development:
+
+```sh
+python -m pip install -e ".[dev]"
+```
+
+## CLI
+
+The package installs a `wikicode` command:
+
+```sh
+wikicode --help
+wikicode doctor
+wikicode validate-paths --paths-config configs/paths.local.yaml
+```
+
+`wikicode doctor` reports the local offline/no-API mode. `wikicode validate-paths` checks that configured external sibling paths exist when `configs/paths.local.yaml` is present. Missing local path config is allowed so CI and fresh clones do not fail.
+
 ## Current Stage
 
-Bootstrap stage:
+Package skeleton stage:
 
 - Establish strict directory guardrails.
 - Document the active development repo boundary.
 - Keep parent material read-only.
 - Prepare for no-API, local-first recoding workflows.
+- Provide a minimal Python package, CLI, tests, and CI workflow.
