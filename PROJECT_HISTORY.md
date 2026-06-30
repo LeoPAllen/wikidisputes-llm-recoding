@@ -2,6 +2,20 @@
 
 ## 2026-06-30
 
+- Branch: `codex/07-structured-schemas`.
+- Files touched: `schemas/v0.1.0/knowledge_staking.schema.json`, `schemas/v0.1.0/knowledge_integration.schema.json`, `schemas/v0.1.0/discourse_controls.schema.json`, `src/wikidisputes_coding/models.py`, `tests/test_schemas.py`, `pyproject.toml`, and `PROJECT_HISTORY.md`.
+- Added JSON structured-output schemas for knowledge staking, knowledge integration, and discourse controls.
+- Added Pydantic v2 result models for structured coding outputs, including task-specific label validation, confidence bounds, short evidence-span checks, and one/two sentence rationale enforcement.
+- Added Pydantic as a runtime dependency so CI and fresh installs can import the models.
+- Preserved no-provider scope: no API client, provider integration, prompt runner, or remote model code was added.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/07-structured-schemas`, `.venv/bin/python -m pip install -e ".[dev]"`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, `git status --short`, and API/provider pattern scan.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `27 passed`.
+- Verification: schemas require `unit_id`, `task`, `codebook_version`, `primary_label_present`, `labels`, `confidence`, `evidence_spans`, `short_rationale`, `unclear`, and `parse_warnings`; label items require `label_id`, `label_name`, `value`, `subdimension`, `evidence_span`, and `confidence`.
+- Unresolved issues: schema validation uses local tests and Pydantic models; no JSON Schema validator dependency has been added yet.
+- Next step: add a schema/hash validation command once the CLI surface is ready.
+
+## 2026-06-30
+
 - Branch: `codex/06-codebook-v010`.
 - Files touched: `codebooks/manifest.yaml`, `codebooks/CODEBOOK_CHANGELOG.md`, `codebooks/v0.1.0/knowledge_staking.md`, `codebooks/v0.1.0/knowledge_integration.md`, `codebooks/v0.1.0/discourse_controls.md`, `codebooks/v0.1.0/wikitactics_bridge.md`, `codebooks/v0.1.0/examples.jsonl`, `docs/codebook_versioning.md`, and `PROJECT_HISTORY.md`.
 - Added versioned codebook system for `v0.1.0`, including theory constructs, discourse controls, WikiTactics bridge guidance, examples, changelog, manifest, and versioning policy.
