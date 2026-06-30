@@ -1,0 +1,13 @@
+unit_id,dispute_id,source_dataset,page_title,utterance_index,speaker_id,username,utterance_text,is_edit_summary,timestamp,escalation_label,self_resolved_label,source_file,source_row_hash
+syn_d1_u001,syn_dispute_1,synthetic,Example_page_alpha,0,UserA,UserA,The source says the date changed after the policy update.,false,2026-01-01T10:00:00Z,0,,synthetic://handauthored,423a1e4a447f7612
+syn_d1_u002,syn_dispute_1,synthetic,Example_page_alpha,1,UserB,UserB,I agree with that evidence and will align the lead sentence.,false,2026-01-01T10:02:00Z,0,,synthetic://handauthored,ed9d24c5db31bbe0
+syn_d1_u003,syn_dispute_1,synthetic,Example_page_alpha,2,UserA,UserA,"The archive confirms the date, and your wording makes the context clearer.",false,2026-01-01T10:04:00Z,0,,synthetic://handauthored,5707c40090722ca0
+syn_d1_u004,syn_dispute_1,synthetic,Example_page_alpha,3,UserC,UserC,Please stop changing this line.,false,2026-01-01T10:06:00Z,0,,synthetic://handauthored,817127873bf96145
+syn_d2_u001,syn_dispute_2,synthetic,Example_page_beta,0,UserD,UserD,"Only an amateur would miss the citation, but the source supports option B.",false,2026-01-02T11:00:00Z,1,,synthetic://handauthored,d6274a5d54725c3a
+syn_d2_u002,syn_dispute_2,synthetic,Example_page_beta,1,UserE,UserE,You already said that same point twice without adding new evidence.,false,2026-01-02T11:03:00Z,1,,synthetic://handauthored,5f08ac88f2b83498
+syn_d2_u003,syn_dispute_2,synthetic,Example_page_beta,2,UserD,UserD,I can support a compromise if we keep the cited sentence and shorten the claim.,false,2026-01-02T11:06:00Z,1,1,synthetic://handauthored,c60220544a2e9969
+syn_d3_u001,syn_dispute_3,synthetic,Example_page_gamma,0,UserF,UserF,The table should mention the secondary source before the blog.,false,2026-01-03T12:00:00Z,0,,synthetic://handauthored,d6dbdeed4b4bd269
+syn_d3_u002,syn_dispute_3,synthetic,Example_page_gamma,1,UserG,UserG,That order works for me because it reflects source reliability.,false,2026-01-03T12:02:00Z,0,,synthetic://handauthored,2dac19410193a498
+syn_d3_u003,syn_dispute_3,synthetic,Example_page_gamma,2,UserF,UserF,I updated the table with the secondary source first.,false,2026-01-03T12:05:00Z,0,1,synthetic://handauthored,4ce185d8162f52e3
+syn_d3_u004,syn_dispute_3,synthetic,Example_page_gamma,3,UserH,UserH,Thanks.,false,2026-01-03T12:07:00Z,0,1,synthetic://handauthored,e29dde80d894483c
+syn_d3_u005,syn_dispute_3,synthetic,Example_page_gamma,4,UserG,UserG,The final wording integrates both concerns and keeps the citation.,false,2026-01-03T12:09:00Z,0,1,synthetic://handauthored,d27c758b0664538c

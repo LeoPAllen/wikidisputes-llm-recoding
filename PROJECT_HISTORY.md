@@ -2,6 +2,20 @@
 
 ## 2026-06-30
 
+- Branch: `codex/05-fixtures-synthetic-tiny-real`.
+- Files touched: `src/wikidisputes_coding/fixture_builders.py`, `scripts/build_synthetic_fixtures.py`, `scripts/build_tiny_real_fixtures.py`, `tests/fixtures/synthetic_units.csv`, `tests/fixtures/synthetic_gold.csv`, `tests/fixtures/tiny_real_units.csv`, `tests/fixtures/tiny_real_gold_bridge.csv`, `tests/test_fixtures.py`, and `PROJECT_HISTORY.md`.
+- Added synthetic fixture builders for 3 small disputes and 12 utterances covering staking only, integration only, both, neither, ad hominem plus substantive staking, repeated argument, and compromise/edit proposal cases.
+- Added tiny-real fixture builder that reads sibling CSV sources when available, samples only a small number of rows, truncates text to a tiny safe sample, supports `--redact-usernames`, and writes only under `tests/fixtures/`.
+- Generated checked-in synthetic fixtures and sanitized tiny-real fixtures. The tiny-real run used `--redact-usernames` and wrote 15 utterances.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/05-fixtures-synthetic-tiny-real`, `python scripts/build_synthetic_fixtures.py`, `.venv/bin/python scripts/build_synthetic_fixtures.py`, `pytest -q`, `.venv/bin/pytest -q`, `.venv/bin/python scripts/build_tiny_real_fixtures.py --redact-usernames`, `python scripts/build_tiny_real_fixtures.py --redact-usernames`, `wc -l` on fixture files, `git diff --stat`, and `git status --short`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `19 passed`.
+- Script status: plain `python ...` commands failed because `python` is not installed on PATH; `.venv/bin/python ...` commands passed.
+- Verification: no external files were modified, no raw full-corpus data were copied, usernames are redacted in tiny-real fixtures, and tests use synthetic or temporary fixture data rather than the local full data directory.
+- Unresolved issues: tiny-real bridge gold may be header-only when sampled source rows do not contain bridge label columns.
+- Next step: wire fixture validation into future schema-transform code before processing full external sources.
+
+## 2026-06-30
+
 - Branch: `codex/04-data-contracts-source-map`.
 - Files touched: `docs/data_contracts.md`, `docs/source_file_map.md`, `configs/source_files.example.yaml`, `tests/test_source_file_map.py`, and `PROJECT_HISTORY.md`.
 - Added canonical data contracts for `coding_units`, `gold_labels_long`, `source_disputes`, `prior_label_bridge`, and `run_outputs`.
