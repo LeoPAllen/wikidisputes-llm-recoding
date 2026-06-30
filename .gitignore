@@ -1,9 +1,49 @@
-
-# local paths / secrets
+# Local paths and secrets
 configs/paths.local.yaml
 .env
+.env.*
+!.env.example
+
+# Local outputs and caches
+outputs
 outputs/
+logs
 logs/
+cache
+cache/
+caches
+caches/
+.cache
+.cache/
+tmp
+tmp/
+temp
+temp/
+
+# Python/runtime caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Raw or derived full-corpus data must not be committed
+data/raw
 data/raw/
+data/interim
 data/interim/
+data/processed
 data/processed/
+data/derived
+data/derived/
+*.sqlite
+*.sqlite3
+*.duckdb
+*.parquet
+*.feather
+*.arrow
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
