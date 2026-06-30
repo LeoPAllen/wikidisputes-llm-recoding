@@ -2,6 +2,21 @@
 
 ## 2026-06-30
 
+- Branch: `codex/06-codebook-v010`.
+- Files touched: `codebooks/manifest.yaml`, `codebooks/CODEBOOK_CHANGELOG.md`, `codebooks/v0.1.0/knowledge_staking.md`, `codebooks/v0.1.0/knowledge_integration.md`, `codebooks/v0.1.0/discourse_controls.md`, `codebooks/v0.1.0/wikitactics_bridge.md`, `codebooks/v0.1.0/examples.jsonl`, `docs/codebook_versioning.md`, and `PROJECT_HISTORY.md`.
+- Added versioned codebook system for `v0.1.0`, including theory constructs, discourse controls, WikiTactics bridge guidance, examples, changelog, manifest, and versioning policy.
+- Established utterance/comment as the primary unit; prior utterances are interpretive context, while the target utterance receives labels.
+- Documented that knowledge staking and knowledge integration are many-to-many and can co-occur, and that WikiTactics labels remain bridge/benchmark labels rather than final theory labels.
+- Added codebook version/hash requirement for all outputs. Current `v0.1.0` hash: `8432d0bb6e5a16860bcf856bdeaab7f52e6eab1a073547a7f7bb4d700b2c9f1c`.
+- Read-only sibling sources consulted when present: `../2026_journal_push/wikidisputes_post_defense/tables/knowledge_staking_sequences.tex`, `../2026_journal_push/wikidisputes_post_defense/tables/knowledge_integration_sequences.tex`, `../AOM/paper/wiki_discourse_aom_v2/tables/knowledge_staking_examples.tex`, `../AOM/paper/wiki_discourse_aom_v2/tables/knowledge_integration_examples.tex`, and `../CODEX_STUFF/docs/label_mapping.md`.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/06-codebook-v010`, codebook hash commands, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, `git status --short`, API/secret pattern scan, and word-count check.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `19 passed`.
+- Verification: no API calls or dependencies were added, no raw data were copied, sibling files were not modified, and examples are hand-authored synthetic/paraphrased patterns rather than copied raw paper examples.
+- Unresolved issues: v0.1.0 is a draft codebook and will need coder calibration before production labeling.
+- Next step: add codebook validation tooling that verifies required sections and manifest hash consistency.
+
+## 2026-06-30
+
 - Branch: `codex/05-fixtures-synthetic-tiny-real`.
 - Files touched: `src/wikidisputes_coding/fixture_builders.py`, `scripts/build_synthetic_fixtures.py`, `scripts/build_tiny_real_fixtures.py`, `tests/fixtures/synthetic_units.csv`, `tests/fixtures/synthetic_gold.csv`, `tests/fixtures/tiny_real_units.csv`, `tests/fixtures/tiny_real_gold_bridge.csv`, `tests/test_fixtures.py`, and `PROJECT_HISTORY.md`.
 - Added synthetic fixture builders for 3 small disputes and 12 utterances covering staking only, integration only, both, neither, ad hominem plus substantive staking, repeated argument, and compromise/edit proposal cases.

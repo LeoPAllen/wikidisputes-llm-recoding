@@ -1,0 +1,33 @@
+current_version: v0.1.0
+current_hash: "8432d0bb6e5a16860bcf856bdeaab7f52e6eab1a073547a7f7bb4d700b2c9f1c"
+hash_algorithm: sha256
+hash_scope:
+  - codebooks/v0.1.0/knowledge_staking.md
+  - codebooks/v0.1.0/knowledge_integration.md
+  - codebooks/v0.1.0/discourse_controls.md
+  - codebooks/v0.1.0/wikitactics_bridge.md
+  - codebooks/v0.1.0/examples.jsonl
+versions:
+  - version: v0.1.0
+    status: draft
+    date: 2026-06-30
+    ontology:
+      primary_constructs:
+        - knowledge_staking
+        - knowledge_integration
+      controls:
+        - ad_hominem_ad_argument
+        - name_calling_personal_attack
+        - repeated_argument
+        - process_complaint
+        - off_topic_diversion
+        - rhetorical_question
+        - genuine_clarification_question
+        - policy_invocation
+        - exit_bailing_out
+      bridge:
+        - wikitactics_bridge
+    required_output_fields:
+      - codebook_version
+      - codebook_hash
+    notes: "Initial theory codebook draft. WikiTactics labels are bridge/benchmark labels, not final theory labels."
