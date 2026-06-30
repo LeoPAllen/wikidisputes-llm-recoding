@@ -1,0 +1,9 @@
+
+# local paths / secrets
+configs/paths.local.yaml
+.env
+outputs/
+logs/
+data/raw/
+data/interim/
+data/processed/
