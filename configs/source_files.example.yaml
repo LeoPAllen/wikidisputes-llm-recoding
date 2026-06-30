@@ -1,0 +1,119 @@
+# Source file role map for local no-API workflows.
+# Copy to an ignored local config only if paths differ on your machine.
+
+version: 1
+path_policy:
+  read_only_sibling_sources: true
+  write_outputs_inside_repo_only: true
+  copy_raw_full_corpus_into_repo: false
+  api_code_enabled: false
+
+canonical_targets:
+  coding_units:
+    required_columns:
+      - unit_id
+      - dispute_id
+      - source_dataset
+      - page_title
+      - utterance_index
+      - speaker_id
+      - username
+      - utterance_text
+      - is_edit_summary
+      - timestamp
+      - escalation_label
+      - self_resolved_label
+      - source_file
+      - source_row_hash
+  gold_labels_long:
+    required_columns:
+      - unit_id
+      - task
+      - label
+      - value
+      - subdimension
+      - codebook_version
+      - annotator_id
+      - source_label_system
+  source_disputes: {}
+  prior_label_bridge: {}
+  run_outputs: {}
+
+source_files:
+  - path: ../data/escalated.json
+    format: json
+    role: candidate_input
+    source_dataset: wikidisputes_escalated
+    target_tables: [coding_units, source_disputes]
+  - path: ../data/not_escalated.json
+    format: json
+    role: candidate_input
+    source_dataset: wikidisputes_non_escalated
+    target_tables: [coding_units, source_disputes]
+    handling: large_file_metadata_first
+  - path: ../data/escalated_conversations_df.csv
+    format: csv
+    role: candidate_input
+    source_dataset: wikidisputes_escalated
+    target_tables: [coding_units]
+  - path: ../data/non_escalated_conversations_df.csv
+    format: csv
+    role: candidate_input
+    source_dataset: wikidisputes_non_escalated
+    target_tables: [coding_units]
+    handling: large_file_chunked
+  - path: ../data/escalated_disputes_df.csv
+    format: csv
+    role: candidate_input
+    source_dataset: wikidisputes_escalated
+    target_tables: [source_disputes]
+  - path: ../data/non_escalated_disputes_df.csv
+    format: csv
+    role: candidate_input
+    source_dataset: wikidisputes_non_escalated
+    target_tables: [source_disputes]
+  - path: ../data/wikitactics.json
+    format: json
+    role: candidate_input
+    source_dataset: wikitactics
+    target_tables: [coding_units, gold_labels_long, prior_label_bridge]
+    label_status: bridge_benchmark_not_final_theory
+  - path: ../data/wikitactics_df_full_clean.csv
+    format: csv
+    role: candidate_input
+    source_dataset: wikitactics
+    target_tables: [coding_units, gold_labels_long, prior_label_bridge]
+    label_status: bridge_benchmark_not_final_theory
+  - path: ../data/process_wikitactics_df.csv
+    format: csv
+    role: prior_processed_input
+    source_dataset: wikitactics
+    target_tables: [gold_labels_long, prior_label_bridge]
+    label_status: bridge_benchmark_not_final_theory
+  - path: ../data/sample_ks_for_gpt.csv
+    format: csv
+    role: prior_output
+    source_dataset: knowledge_staking_sample
+    target_tables: [prior_label_bridge]
+    handling: large_file_metadata_first
+  - path: ../data/knowledge_staking_sequences.xlsx
+    format: xlsx
+    role: prior_qualitative_artifact
+    source_dataset: knowledge_staking_sequences
+    target_tables: [prior_label_bridge]
+  - path: ../data/sequences_qualitative.xlsx
+    format: xlsx
+    role: prior_qualitative_artifact
+    source_dataset: qualitative_sequences
+    target_tables: [prior_label_bridge]
+  - path: ../CODEX_STUFF/config/label_mapping.json
+    format: json
+    role: prior_label_bridge
+    source_dataset: codex_label_mapping
+    target_tables: [prior_label_bridge]
+  - path: ../CODEX_STUFF/data_inventory/column_profiles/*.json
+    format: json
+    role: prior_metadata
+    source_dataset: codex_column_profiles
+    target_tables: [prior_label_bridge]
+    handling: metadata_only

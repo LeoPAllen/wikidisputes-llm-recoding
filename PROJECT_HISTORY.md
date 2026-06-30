@@ -2,6 +2,21 @@
 
 ## 2026-06-30
 
+- Branch: `codex/04-data-contracts-source-map`.
+- Files touched: `docs/data_contracts.md`, `docs/source_file_map.md`, `configs/source_files.example.yaml`, `tests/test_source_file_map.py`, and `PROJECT_HISTORY.md`.
+- Added canonical data contracts for `coding_units`, `gold_labels_long`, `source_disputes`, `prior_label_bridge`, and `run_outputs`.
+- Documented required `coding_units` and `gold_labels_long` columns and clarified source routing for known WikiDisputes/WikiTactics sibling files.
+- Added a source file map and tracked source-files example config that explicitly account for `../data` inputs, prior CODEX_STUFF label mappings, and column profile metadata.
+- Made explicit that WikiTactics labels are bridge/benchmark labels, not final theory labels for knowledge staking, knowledge integration, or controls.
+- Read-only sibling sources consulted: `../CODEX_STUFF/data_inventory/input_manifest.json` and `../CODEX_STUFF/docs/data_inventory.md`; no sibling files were modified.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/04-data-contracts-source-map`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `13 passed`.
+- Verification: documentation/config changes only, no raw data copied, no API dependencies added, and tests use in-repo docs/config rather than sibling data.
+- Unresolved issues: these are contracts and maps only; implementation transforms are still future work.
+- Next step: implement schema validation against `configs/source_files.example.yaml` with synthetic fixtures before touching full external data.
+
+## 2026-06-30
+
 - Branch: `codex/03-external-data-inventory`.
 - Follow-up fix: narrowed inventory role classification so pytest fixture files under system temp directories are not mislabeled as ignored in GitHub Actions.
 - Checks run: `.venv/bin/pytest -q`.
