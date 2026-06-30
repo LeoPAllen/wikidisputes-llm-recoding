@@ -13,6 +13,7 @@ external_funding_dir: ../funding_request/EUR_20260613
 write_policy:
   allow_writes_outside_repo: false
   allowed_repo_root: .
+  default_output_dir: outputs/
 
 data_policy:
   copy_raw_full_corpus_into_repo: false
@@ -21,3 +22,7 @@ data_policy:
 api_policy:
   no_api_work_first: true
   api_code_enabled: false
+
+config_policy:
+  committed_coding_config: configs/coding.default.yaml
+  local_paths_config: configs/paths.local.yaml

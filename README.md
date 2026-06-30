@@ -42,9 +42,10 @@ The package installs a `wikicode` command:
 wikicode --help
 wikicode doctor
 wikicode validate-paths --paths-config configs/paths.local.yaml
+wikicode validate-config --config configs/coding.default.yaml
 ```
 
-`wikicode doctor` reports the local offline/no-API mode. `wikicode validate-paths` checks that configured external sibling paths exist when `configs/paths.local.yaml` is present. Missing local path config is allowed so CI and fresh clones do not fail.
+`wikicode doctor` reports the local offline/no-API mode. `wikicode validate-paths` checks that configured external sibling paths exist when `configs/paths.local.yaml` is present. Missing local path config is allowed so CI and fresh clones do not fail. `wikicode validate-config` checks coding configs for required codebook files, schemas, prompt files when configured, task model profiles, cost controls, write policy, and secret-like keys.
 
 ## Current Stage
 
