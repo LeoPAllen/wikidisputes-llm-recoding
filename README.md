@@ -1,0 +1,38 @@
+# WikiDisputes LLM Recoding
+
+This is the active development repo for recoding utterance-level WikiDisputes and WikiTactics data. The tool codes utterances for knowledge staking, knowledge integration, and controls.
+
+The parent `wikipedia_discourse/` directory is read-only source material for this repo. It contains raw and derived datasets, prior inventories and notes, paper artifacts, and funding materials. Those files are inputs for orientation and analysis only; this repo must not modify them.
+
+Raw full-corpus data remain outside git. Keep data in the parent `../data` tree, and commit only source code, documentation, lightweight configuration examples, tests, and small synthetic fixtures.
+
+All no-API work comes first. The repository should support local inspection, schema checks, deterministic transforms, sampling, test fixtures, and offline evaluation before any external API workflow is considered. There is no API code in this bootstrap.
+
+## Repository Boundaries
+
+- Read from sibling resources only when they are explicitly relevant to the task.
+- Never write outside this repo.
+- Do not copy raw full-corpus data into this repo.
+- Use scripts to summarize large files with row counts, columns, hashes, and tiny safe samples instead of manually dumping data.
+- Keep outputs, caches, local paths, secrets, and raw data out of git.
+
+See [docs/path_policy.md](docs/path_policy.md) for the detailed path policy and [configs/paths.example.yaml](configs/paths.example.yaml) for a safe local configuration template.
+
+## Local Setup
+
+Create a local paths file from the example when scripts need to locate sibling resources:
+
+```sh
+cp configs/paths.example.yaml configs/paths.local.yaml
+```
+
+Then edit `configs/paths.local.yaml` for your machine. The local file is ignored by git.
+
+## Current Stage
+
+Bootstrap stage:
+
+- Establish strict directory guardrails.
+- Document the active development repo boundary.
+- Keep parent material read-only.
+- Prepare for no-API, local-first recoding workflows.
