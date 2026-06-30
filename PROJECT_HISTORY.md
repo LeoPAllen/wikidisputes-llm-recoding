@@ -3,6 +3,13 @@
 ## 2026-06-30
 
 - Branch: `codex/03-external-data-inventory`.
+- Follow-up fix: narrowed inventory role classification so pytest fixture files under system temp directories are not mislabeled as ignored in GitHub Actions.
+- Checks run: `.venv/bin/pytest -q`.
+- Test status: `10 passed`.
+
+## 2026-06-30
+
+- Branch: `codex/03-external-data-inventory`.
 - Files touched: `src/wikidisputes_coding/external_paths.py`, `src/wikidisputes_coding/inventory.py`, `src/wikidisputes_coding/cli.py`, `scripts/inventory_external_sources.py`, `docs/external_data_inventory.md`, `tests/test_inventory.py`, and `PROJECT_HISTORY.md`.
 - Added a read-only external resource inventory tool for `../data`, `../CODEX_STUFF/data_inventory`, `../CODEX_STUFF/config/label_mapping.json`, `../CODEX_STUFF/docs/*.md`, and `../funding_request/EUR_20260613`.
 - The inventory reports metadata only: relative path, file size, modified time, SHA-256 hash, detected format, feasible row counts or top-level lengths, field names, notes, and role classification.

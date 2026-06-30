@@ -145,7 +145,10 @@ def detect_format(file_path: Path) -> str:
 def classify_role(file_path: Path, default_role: str) -> str:
     parts = {part.lower() for part in file_path.parts}
     name = file_path.name.lower()
-    if any(part in {"cache", ".cache", "tmp", "temp", "__pycache__"} for part in parts):
+    if any(
+        part in {"cache", ".cache", "__pycache__", ".pytest_cache", ".venv"}
+        for part in parts
+    ):
         return "ignored"
     if "funding_request" in parts:
         return "paper artifact"
