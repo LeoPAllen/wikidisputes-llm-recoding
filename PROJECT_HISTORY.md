@@ -2,6 +2,18 @@
 
 ## 2026-07-01
 
+- Branch: `codex/18-no-api-smoke-workflow`.
+- Files touched: `scripts/smoke_no_api.sh`, `docs/no_api_workflow.md`, `tests/test_smoke_script_exists.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added a one-command no-API smoke workflow that validates local paths when configured, validates the default coding config, rebuilds synthetic fixtures, prepares units, runs deterministic mock coding, validates against synthetic gold, builds an adjudication queue, builds sequence features, prepares an offline batch cost estimate, and prints output paths.
+- The smoke script resolves `wikicode` from `PATH` or `.venv/bin/wikicode`, resolves Python from `.venv/bin/python` or the active environment, and fails clearly when prerequisites are missing.
+- Added no-API workflow documentation including conda activation guidance, expected outputs, and guardrails.
+- Guardrail decision: the workflow uses `--provider mock` and `prepare-batch` only; it sets live provider flags to disabled values and performs no API calls, job submission, polling, credential reads, or writes outside repo-local ignored directories.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/18-no-api-smoke-workflow`, `bash scripts/smoke_no_api.sh`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI/test status: `bash scripts/smoke_no_api.sh` passed using `.venv/bin/wikicode` and `.venv/bin/python`; plain `pytest -q` failed because `pytest` is not installed on PATH in this shell; `.venv/bin/pytest -q` passed with `80 passed`.
+- Verification: generated smoke outputs stayed under ignored repo-local `data/interim/`, `outputs/coding_runs/`, and `outputs/batch_runs/`; no sibling files were modified and no API calls were made.
+
+## 2026-07-01
+
 - Branch: `codex/17-offline-batch-mode`.
 - Files touched: `src/wikidisputes_coding/batch.py`, `src/wikidisputes_coding/batch_results.py`, `src/wikidisputes_coding/cli.py`, `docs/batch_mode.md`, `tests/test_batch_prepare.py`, `tests/test_batch_results.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added offline batch preparation via `wikicode prepare-batch --config PATH --task TASK`, writing provider JSONL request files, `batch_manifest.json`, `cost_estimate.json`, and request metadata under ignored repo-local `outputs/batch_runs/{run_id}/`.
