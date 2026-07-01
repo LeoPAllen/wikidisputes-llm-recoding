@@ -1,5 +1,21 @@
 # Project History
 
+## 2026-07-01
+
+- Branch: `codex/09-safe-ingest`.
+- Files touched: `src/wikidisputes_coding/ingest/__init__.py`, `src/wikidisputes_coding/ingest/wikidisputes.py`, `src/wikidisputes_coding/ingest/wikitactics.py`, `src/wikidisputes_coding/ingest/prior_outputs.py`, `src/wikidisputes_coding/ingest/prepare.py`, `src/wikidisputes_coding/cli.py`, `scripts/prepare_coding_units.py`, `docs/ingest.md`, `tests/test_ingest.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added read-only ingesters for known WikiDisputes CSV/JSON files, WikiTactics CSV/JSON files, and the prior processed WikiTactics CSV. The transforms normalize to canonical `coding_units`, preserve `source_dataset` and `source_file`, keep per-dispute utterance order, infer or preserve escalation labels, preserve self-resolution markers when present, and create deterministic `unit_id`/`source_row_hash` values.
+- Added WikiTactics bridge-label extraction to `gold_labels_long` while preserving the guardrail that these are bridge/benchmark labels, not final project theory labels.
+- Added `wikicode prepare-units --config PATH` plus `scripts/prepare_coding_units.py`. The command writes only under repo-local `data/interim/` or `data/processed/`; with the committed default config it copies the checked-in synthetic fixture units to ignored `data/interim/`.
+- Added fixture-only ingest tests using temporary CSV/JSON sources. Tests do not depend on, modify, or copy full sibling data.
+- Read-only sibling metadata consulted when present: `../CODEX_STUFF/data_inventory/input_manifest.json` and relevant `../CODEX_STUFF/data_inventory/column_profiles/*.json`; no sibling files were modified.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/09-safe-ingest`, `wikicode prepare-units --config configs/coding.default.yaml`, `.venv/bin/wikicode prepare-units --config configs/coding.default.yaml`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `41 passed`.
+- CLI status: plain `wikicode prepare-units --config configs/coding.default.yaml` failed because `wikicode` is not on PATH in this shell; `.venv/bin/wikicode prepare-units --config configs/coding.default.yaml` passed and wrote 12 rows under `data/interim/`.
+- Verification: generated outputs remained in ignored repo-local paths, no API clients or remote model calls were added, and the new tests use tiny generated fixtures only.
+- Unresolved issues: `source_files.example.yaml` remains a role map rather than the prepare command's parser target; explicit ingest runs should use a local coding config with an `ingest.source_paths` list.
+- Next step: add source-dispute output support once the downstream workflow needs dispute-level metadata tables.
+
 ## 2026-06-30
 
 - Branch: `codex/08-config-system`.

@@ -10,6 +10,7 @@ from wikidisputes_coding.external_paths import (
     read_external_paths,
     resolve_configured_path,
 )
+from wikidisputes_coding.ingest.prepare import prepare_coding_units_from_config
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -43,6 +44,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Coding config YAML file to validate.",
     )
 
+    prepare_units = subparsers.add_parser(
+        "prepare-units",
+        help="Prepare canonical coding unit tables from local sources.",
+    )
+    prepare_units.add_argument(
+        "--config",
+        required=True,
+        help="Coding config YAML file.",
+    )
+
     return parser
 
 
@@ -56,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
         return validate_paths(Path(args.paths_config))
     if args.command == "validate-config":
         return validate_config_command(Path(args.config))
+    if args.command == "prepare-units":
+        return prepare_units_command(Path(args.config))
 
     parser.print_help()
     return 0
@@ -99,6 +112,21 @@ def validate_config_command(config_path: Path) -> int:
     result = validate_config(config_path)
     print(format_validation_result(result))
     return 0 if result.ok else 1
+
+
+def prepare_units_command(config_path: Path) -> int:
+    try:
+        units_path, gold_path, result = prepare_coding_units_from_config(config_path)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    print(f"coding_units: {units_path}")
+    print(f"gold_labels_long: {gold_path}")
+    print(f"rows: {len(result.coding_units)}")
+    for warning in result.warnings:
+        print(f"warning: {warning}")
+    print("status: ok")
+    return 0
 
 
 if __name__ == "__main__":
