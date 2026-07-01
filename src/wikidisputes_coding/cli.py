@@ -11,6 +11,7 @@ from wikidisputes_coding.external_paths import (
     read_external_paths,
     resolve_configured_path,
 )
+from wikidisputes_coding.features import build_sequence_features
 from wikidisputes_coding.ingest.prepare import prepare_coding_units_from_config
 from wikidisputes_coding.runner import run_offline_coding
 from wikidisputes_coding.stability import build_stability_report
@@ -93,6 +94,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     adjudication_parser.add_argument("--run-dir", required=True, help="Run directory.")
 
+    features_parser = subparsers.add_parser(
+        "build-features",
+        help="Build downstream sequence features from a run directory.",
+    )
+    features_parser.add_argument("--run-dir", required=True, help="Run directory.")
+
     return parser
 
 
@@ -116,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
         return stability_report_command([Path(path) for path in args.runs])
     if args.command == "build-adjudication-queue":
         return build_adjudication_queue_command(Path(args.run_dir))
+    if args.command == "build-features":
+        return build_features_command(Path(args.run_dir))
 
     parser.print_help()
     return 0
@@ -217,6 +226,16 @@ def build_adjudication_queue_command(run_dir: Path) -> int:
     queue = build_adjudication_queue(run_dir)
     print(f"adjudication_queue: {queue.queue_path}")
     print(f"items: {len(queue.rows)}")
+    print("status: ok")
+    return 0
+
+
+def build_features_command(run_dir: Path) -> int:
+    artifacts = build_sequence_features(run_dir)
+    print(f"utterance_sequence_features: {artifacts.utterance_features_path}")
+    print(f"dispute_sequence_features: {artifacts.dispute_features_path}")
+    print(f"utterance_rows: {artifacts.utterance_count}")
+    print(f"dispute_rows: {artifacts.dispute_count}")
     print("status: ok")
     return 0
 

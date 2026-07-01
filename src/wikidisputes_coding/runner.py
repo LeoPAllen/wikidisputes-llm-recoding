@@ -147,6 +147,7 @@ def _request_row(
     return {
         "unit_id": unit["unit_id"],
         "dispute_id": unit.get("dispute_id", ""),
+        "utterance_index": unit.get("utterance_index", ""),
         "task": task,
         "provider": request.provider,
         "prompt_hash": request.prompt_hash,
