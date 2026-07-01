@@ -2,6 +2,20 @@
 
 ## 2026-07-01
 
+- Branch: `codex/17-offline-batch-mode`.
+- Files touched: `src/wikidisputes_coding/batch.py`, `src/wikidisputes_coding/batch_results.py`, `src/wikidisputes_coding/cli.py`, `docs/batch_mode.md`, `tests/test_batch_prepare.py`, `tests/test_batch_results.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added offline batch preparation via `wikicode prepare-batch --config PATH --task TASK`, writing provider JSONL request files, `batch_manifest.json`, `cost_estimate.json`, and request metadata under ignored repo-local `outputs/batch_runs/{run_id}/`.
+- Added custom ids in `{run_id}::{unit_id}::{task}` format and carried configured model profile/model alias metadata into request files and request tables.
+- Added batch result parsing via `wikicode parse-batch-results --batch-dir PATH --results-jsonl PATH`, validating provider result content through the existing structured parser and writing the same JSONL fallback run tables as the normal runner.
+- Routed failed provider lines or invalid structured outputs to `parse_failed/*.json` and `adjudication_queue.jsonl` with `reason=parse_failure`.
+- Guardrail decision: batch mode prepares and parses files only; it does not submit jobs, poll providers, add API clients, store credentials, or require network access.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/17-offline-batch-mode`, `.venv/bin/pytest -q tests/test_batch_prepare.py tests/test_batch_results.py`, `wikicode prepare-batch --config configs/coding.default.yaml --task knowledge_staking`, `.venv/bin/wikicode prepare-batch --config configs/coding.default.yaml --task knowledge_staking`, `pytest -q`, `.venv/bin/pytest -q`, and `git diff --stat`.
+- CLI/test status: plain `wikicode ...` and plain `pytest -q` failed because those executables are not installed on PATH in this shell; `.venv/bin/wikicode prepare-batch --config configs/coding.default.yaml --task knowledge_staking` passed with run `batch_d754d66be283`, and `.venv/bin/pytest -q` passed with `78 passed`.
+- Verification: generated batch artifacts stayed under ignored repo-local `outputs/`, no sibling files were read or modified, and no API calls were made.
+- Next step: add provider-specific upload/poll plumbing only if a future task explicitly authorizes live API batch execution and cost controls.
+
+## 2026-07-01
+
 - Branch: `codex/16-provider-adapters`.
 - Files touched: `src/wikidisputes_coding/providers/openai_compatible.py`, `src/wikidisputes_coding/providers/litellm_provider.py`, `src/wikidisputes_coding/providers/__init__.py`, `docs/providers.md`, `configs/coding.api.example.yaml`, `configs/litellm.config.example.yaml`, `tests/test_openai_compatible_provider.py`, `tests/test_litellm_provider.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added disabled-by-default OpenAI-compatible and LiteLLM provider adapters with explicit live-mode env flags, env-only credential lookup, model alias resolution, local endpoint env hooks, dry-run request rendering, and sanitized request logs that never include secret values.
