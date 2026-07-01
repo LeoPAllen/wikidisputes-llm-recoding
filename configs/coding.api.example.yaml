@@ -1,0 +1,52 @@
+# Example only. Do not put credentials in this file.
+inputs:
+  units_path: tests/fixtures/synthetic_units.csv
+  gold_path: tests/fixtures/synthetic_gold.csv
+  source_files_config: configs/source_files.example.yaml
+  paths_config: configs/paths.example.yaml
+
+codebook:
+  version: v0.1.0
+  manifest_path: codebooks/v0.1.0/manifest.json
+  files:
+    - codebooks/v0.1.0/knowledge_staking.md
+    - codebooks/v0.1.0/knowledge_integration.md
+    - codebooks/v0.1.0/discourse_controls.md
+    - codebooks/v0.1.0/wikitactics_bridge.md
+
+schemas:
+  coding_result: schemas/v0.1.0/coding_result.schema.json
+  run_manifest: schemas/v0.1.0/run_manifest.schema.json
+  coding_units: schemas/v0.1.0/coding_units.schema.json
+  gold_labels_long: schemas/v0.1.0/gold_labels_long.schema.json
+
+prompt_files:
+  - prompts/v0.1.0/base/system.md
+  - prompts/v0.1.0/base/knowledge_staking_user.jinja
+  - prompts/v0.1.0/base/knowledge_integration_user.jinja
+  - prompts/v0.1.0/base/discourse_controls_user.jinja
+
+model_profiles:
+  api_dry_run:
+    provider: openai_compatible
+    model: coding-small
+    dry_run: true
+    api_enabled: false
+    enable_flag_env: WIKIDISPUTES_ENABLE_OPENAI_COMPATIBLE
+    key_env_var: OPENAI_API_KEY
+    base_url_env_var: OPENAI_BASE_URL
+
+tasks:
+  knowledge_staking:
+    model_profile: api_dry_run
+  knowledge_integration:
+    model_profile: api_dry_run
+  discourse_controls:
+    model_profile: api_dry_run
+
+cost_controls:
+  max_units: 12
+  max_estimated_cost_eur: 1.00
+
+write_policy:
+  allow_writes_outside_repo: false

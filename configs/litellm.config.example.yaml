@@ -1,0 +1,16 @@
+# Example only. Secrets must be supplied through environment variables.
+provider: litellm
+dry_run: true
+api_enabled: false
+
+environment:
+  enable_flag_env: WIKIDISPUTES_ENABLE_LITELLM
+  key_env_var: LITELLM_API_KEY
+  api_base_env_var: LITELLM_API_BASE
+
+model_aliases:
+  coding-small: openai/gpt-example
+  local-openai-compatible: openai/local-model
+
+request_defaults:
+  temperature: 0.0
