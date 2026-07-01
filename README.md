@@ -61,6 +61,14 @@ wikicode build-features --run-dir outputs/coding_runs/RUN_ID
 `wikicode build-features` creates deterministic utterance- and dispute-level sequence features from a local run directory.
 Optional OpenAI-compatible and LiteLLM provider adapters are documented in [docs/providers.md](docs/providers.md). They are disabled by default, require explicit environment flags for live mode, and are not wired into the default mock runner.
 
+For a one-command local verification pass, run:
+
+```sh
+bash scripts/smoke_no_api.sh
+```
+
+The smoke workflow rebuilds synthetic fixtures, prepares units, runs mock coding, validates against synthetic gold, builds adjudication and sequence-feature outputs, prepares an offline batch cost estimate, and prints the generated paths. See [docs/no_api_workflow.md](docs/no_api_workflow.md).
+
 ## Current Stage
 
 Package skeleton stage:
