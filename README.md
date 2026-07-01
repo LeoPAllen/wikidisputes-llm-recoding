@@ -69,6 +69,14 @@ bash scripts/smoke_no_api.sh
 
 The smoke workflow rebuilds synthetic fixtures, prepares units, runs mock coding, validates against synthetic gold, builds adjudication and sequence-feature outputs, prepares an offline batch cost estimate, and prints the generated paths. See [docs/no_api_workflow.md](docs/no_api_workflow.md).
 
+For a tiny sanitized real-data smoke pass, configure ignored local paths and run:
+
+```sh
+bash scripts/smoke_tiny_real_no_api.sh
+```
+
+This reads a tiny sample from sibling data when available, redacts usernames by default, runs the mock/no-API pipeline, and skips cleanly when local sibling paths or supported source files are absent. See [docs/tiny_real_workflow.md](docs/tiny_real_workflow.md).
+
 ## Current Stage
 
 Package skeleton stage:
