@@ -45,11 +45,15 @@ wikicode validate-paths --paths-config configs/paths.local.yaml
 wikicode validate-config --config configs/coding.default.yaml
 wikicode prepare-units --config configs/coding.default.yaml
 wikicode run --config configs/coding.default.yaml --provider mock
+wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv
+wikicode stability-report --runs outputs/coding_runs/RUN_A outputs/coding_runs/RUN_B
+wikicode build-adjudication-queue --run-dir outputs/coding_runs/RUN_ID
 ```
 
 `wikicode doctor` reports the local offline/no-API mode. `wikicode validate-paths` checks that configured external sibling paths exist when `configs/paths.local.yaml` is present. Missing local path config is allowed so CI and fresh clones do not fail. `wikicode validate-config` checks coding configs for required codebook files, schemas, prompt files when configured, task model profiles, cost controls, write policy, and secret-like keys.
 `wikicode prepare-units` writes canonical `coding_units.csv` and `gold_labels_long.csv` outputs under ignored repo-local `data/interim/`. See [docs/ingest.md](docs/ingest.md) for supported local source formats and guardrails.
 `wikicode run` currently supports only the deterministic local `mock` provider. It performs no network calls and writes ignored run artifacts under `outputs/coding_runs/`.
+`wikicode validate-run`, `wikicode stability-report`, and `wikicode build-adjudication-queue` support offline quality checks and review queues for local run artifacts. WikiTactics-derived labels are bridge/benchmark signals, not final theory ground truth.
 
 ## Current Stage
 
