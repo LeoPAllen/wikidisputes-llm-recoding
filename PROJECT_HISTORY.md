@@ -2,6 +2,20 @@
 
 ## 2026-07-01
 
+- Branch: `codex/11-prompt-renderer`.
+- Files touched: `prompts/v0.1.0/base/system.md`, `prompts/v0.1.0/base/knowledge_staking_user.jinja`, `prompts/v0.1.0/base/knowledge_integration_user.jinja`, `prompts/v0.1.0/base/discourse_controls_user.jinja`, `src/wikidisputes_coding/prompts.py`, `tests/test_prompts.py`, and `PROJECT_HISTORY.md`.
+- Added a dependency-free prompt renderer with static-prefix discipline for future prompt caching. The renderer orders static system/task rules, task codebook, schema instructions, and configured examples before variable dispute context and target utterance.
+- Added base prompt templates for knowledge staking, knowledge integration, and discourse controls. The templates state many-to-many coding, staking/integration co-occurrence, prior context as interpretive only, no chain-of-thought, required evidence spans, and short rationales.
+- Added deterministic prompt rendering with stable `prompt_hash` and `static_prefix_hash`, plus context splitting so target utterance text is rendered after the static prefix and dispute context.
+- Added prompt tests covering deterministic rendering, stable hashes, static-prefix reuse across contexts, task template coverage, target/codebook ordering, and required coding discipline language.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/11-prompt-renderer`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `55 passed`.
+- Verification: no API clients, remote model invocations, secrets, or sibling-data reads were added; tests use checked-in synthetic fixtures and local prompt/codebook/schema files only.
+- Unresolved issues: prompt rendering is currently an in-memory library surface; no CLI command or persisted prompt artifact table has been added yet.
+- Next step: connect rendered prompts to a future offline run artifact writer once model execution or coder review workflows are explicitly authorized.
+
+## 2026-07-01
+
 - Branch: `codex/10-sequential-context-builder`.
 - Files touched: `src/wikidisputes_coding/context.py`, `tests/test_context.py`, and `PROJECT_HISTORY.md`.
 - Added a sequential utterance context builder for canonical `coding_units` rows. It groups rows by dispute, sorts by `utterance_index`, includes the previous N utterances, excludes future utterances by default, can include the dispute opening, can include or exclude prior edit summaries, and can include speaker/timestamp/edit-summary metadata.
