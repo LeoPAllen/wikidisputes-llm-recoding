@@ -45,6 +45,8 @@ wikicode validate-paths --paths-config configs/paths.local.yaml
 wikicode validate-config --config configs/coding.default.yaml
 wikicode prepare-units --config configs/coding.default.yaml
 wikicode run --config configs/coding.default.yaml --provider mock
+wikicode prepare-batch --config configs/coding.default.yaml --task knowledge_staking
+wikicode parse-batch-results --batch-dir outputs/batch_runs/RUN_ID --results-jsonl provider_results.jsonl
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv
 wikicode stability-report --runs outputs/coding_runs/RUN_A outputs/coding_runs/RUN_B
 wikicode build-adjudication-queue --run-dir outputs/coding_runs/RUN_ID
@@ -54,6 +56,7 @@ wikicode build-features --run-dir outputs/coding_runs/RUN_ID
 `wikicode doctor` reports the local offline/no-API mode. `wikicode validate-paths` checks that configured external sibling paths exist when `configs/paths.local.yaml` is present. Missing local path config is allowed so CI and fresh clones do not fail. `wikicode validate-config` checks coding configs for required codebook files, schemas, prompt files when configured, task model profiles, cost controls, write policy, and secret-like keys.
 `wikicode prepare-units` writes canonical `coding_units.csv` and `gold_labels_long.csv` outputs under ignored repo-local `data/interim/`. See [docs/ingest.md](docs/ingest.md) for supported local source formats and guardrails.
 `wikicode run` currently supports only the deterministic local `mock` provider. It performs no network calls and writes ignored run artifacts under `outputs/coding_runs/`.
+`wikicode prepare-batch` writes offline provider JSONL request files plus a manifest and cost estimate without submitting anything. `wikicode parse-batch-results` validates completed provider JSONL and writes the same run tables as the normal runner, routing failures to `parse_failed/` and `adjudication_queue.jsonl`. See [docs/batch_mode.md](docs/batch_mode.md).
 `wikicode validate-run`, `wikicode stability-report`, and `wikicode build-adjudication-queue` support offline quality checks and review queues for local run artifacts. WikiTactics-derived labels are bridge/benchmark signals, not final theory ground truth.
 `wikicode build-features` creates deterministic utterance- and dispute-level sequence features from a local run directory.
 Optional OpenAI-compatible and LiteLLM provider adapters are documented in [docs/providers.md](docs/providers.md). They are disabled by default, require explicit environment flags for live mode, and are not wired into the default mock runner.

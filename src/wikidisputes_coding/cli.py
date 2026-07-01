@@ -5,6 +5,8 @@ from pathlib import Path
 
 from wikidisputes_coding import __version__
 from wikidisputes_coding.adjudication import build_adjudication_queue
+from wikidisputes_coding.batch import prepare_batch
+from wikidisputes_coding.batch_results import parse_batch_results
 from wikidisputes_coding.config import format_validation_result, validate_config
 from wikidisputes_coding.external_paths import (
     DEFAULT_PATHS_CONFIG,
@@ -75,6 +77,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="Offline provider to use. Only mock is supported.",
     )
 
+    prepare_batch_parser = subparsers.add_parser(
+        "prepare-batch",
+        help="Prepare offline provider batch JSONL without submitting it.",
+    )
+    prepare_batch_parser.add_argument("--config", required=True, help="Coding config YAML file.")
+    prepare_batch_parser.add_argument("--task", required=True, help="Configured task to prepare.")
+
+    parse_batch_parser = subparsers.add_parser(
+        "parse-batch-results",
+        help="Parse completed provider batch result JSONL into run artifacts.",
+    )
+    parse_batch_parser.add_argument("--batch-dir", required=True, help="Prepared batch directory.")
+    parse_batch_parser.add_argument("--results-jsonl", required=True, help="Completed provider result JSONL.")
+
     validate_run_parser = subparsers.add_parser(
         "validate-run",
         help="Validate long-format run results against long-format gold labels.",
@@ -117,6 +133,10 @@ def main(argv: list[str] | None = None) -> int:
         return prepare_units_command(Path(args.config))
     if args.command == "run":
         return run_command(Path(args.config), args.provider)
+    if args.command == "prepare-batch":
+        return prepare_batch_command(Path(args.config), args.task)
+    if args.command == "parse-batch-results":
+        return parse_batch_results_command(Path(args.batch_dir), Path(args.results_jsonl))
     if args.command == "validate-run":
         return validate_run_command(Path(args.run_dir), Path(args.gold))
     if args.command == "stability-report":
@@ -197,6 +217,41 @@ def run_command(config_path: Path, provider: str) -> int:
     print(f"llm_requests: {artifacts.llm_requests_path}")
     print(f"llm_responses: {artifacts.llm_responses_path}")
     print(f"raw_responses: {artifacts.raw_responses_dir}")
+    print("status: ok")
+    return 0
+
+
+def prepare_batch_command(config_path: Path, task: str) -> int:
+    try:
+        artifacts = prepare_batch(config_path=config_path, task=task)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    print(f"run_id: {artifacts.run_id}")
+    print(f"batch_dir: {artifacts.batch_dir}")
+    print(f"requests_jsonl: {artifacts.requests_jsonl_path}")
+    print(f"batch_manifest: {artifacts.manifest_path}")
+    print(f"cost_estimate: {artifacts.cost_estimate_path}")
+    print("submitted: false")
+    print("status: ok")
+    return 0
+
+
+def parse_batch_results_command(batch_dir: Path, results_jsonl: Path) -> int:
+    try:
+        artifacts = parse_batch_results(batch_dir=batch_dir, results_jsonl=results_jsonl)
+    except (FileNotFoundError, KeyError, ValueError) as exc:
+        print(f"error: {exc}")
+        return 1
+    print(f"run_id: {artifacts.run_id}")
+    print(f"coding_results_long: {artifacts.coding_results_path}")
+    print(f"llm_requests: {artifacts.llm_requests_path}")
+    print(f"llm_responses: {artifacts.llm_responses_path}")
+    print(f"raw_responses: {artifacts.raw_responses_dir}")
+    print(f"parse_failed: {artifacts.parse_failed_dir}")
+    print(f"adjudication_queue: {artifacts.adjudication_queue_path}")
+    print(f"parsed: {artifacts.parsed_count}")
+    print(f"failed: {artifacts.failure_count}")
     print("status: ok")
     return 0
 
