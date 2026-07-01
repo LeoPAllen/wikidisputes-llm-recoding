@@ -61,6 +61,14 @@ wikicode build-features --run-dir outputs/coding_runs/RUN_ID
 `wikicode build-features` creates deterministic utterance- and dispute-level sequence features from a local run directory.
 Optional OpenAI-compatible and LiteLLM provider adapters are documented in [docs/providers.md](docs/providers.md). They are disabled by default, require explicit environment flags for live mode, and are not wired into the default mock runner.
 
+A guarded API pilot checklist and preflight script are available for future live testing:
+
+```sh
+bash scripts/run_pilot_guarded.sh --i-understand-this-will-use-api-credits
+```
+
+The script performs offline batch/cost preflight and required env-var checks, then stops before any real API call. See [docs/api_pilot_checklist.md](docs/api_pilot_checklist.md).
+
 For a one-command local verification pass, run:
 
 ```sh

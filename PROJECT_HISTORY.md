@@ -2,6 +2,19 @@
 
 ## 2026-07-01
 
+- Branch: `codex/20-guarded-api-pilot`.
+- Files touched: `docs/api_pilot_checklist.md`, `configs/coding.pilot.example.yaml`, `scripts/run_pilot_guarded.sh`, `tests/test_pilot_guard.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added a guarded API pilot checklist and preflight script for a tiny one-task pilot. The script requires `--i-understand-this-will-use-api-credits`, validates the pilot config, runs offline `prepare-batch` first, computes an estimated cost from configured pricing placeholders, compares it against `cost_controls.max_estimated_cost_usd`, checks provider enable and credential env vars, prints provider/model profile/model/cost details, and stops before any real API call.
+- Added `configs/coding.pilot.example.yaml` with one task, `max_units=3`, a required cost cap, cache/raw-response/manifest guard fields, env-var names only, and no tracked credentials.
+- Added tests that inspect the guard script, pilot config, and checklist without running an API path.
+- Guardrail decision: live provider execution remains unwired; even with confirmation and env vars, `scripts/run_pilot_guarded.sh` ends with `status: stopped_before_real_api_call` until a future task explicitly authorizes live API execution.
+- Docs note: `docs/cost_controls.md` was requested for reading but does not exist on current `main`; the new API pilot checklist documents the pilot cost-control gate instead.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/20-guarded-api-pilot`, `pytest -q`, `.venv/bin/pytest -q`, `bash scripts/run_pilot_guarded.sh`, `git diff --stat`, and `git status --short`.
+- CLI/test status: plain `pytest -q` failed because `pytest` is not installed on PATH in this shell; `.venv/bin/pytest -q` passed with `86 passed`; `bash scripts/run_pilot_guarded.sh` without the confirmation flag refused with the expected explicit-confirmation error.
+- Verification: no real API calls were run, no secrets were added, and generated pilot preflight artifacts were not needed for the refusal check.
+
+## 2026-07-01
+
 - Branch: `codex/19-tiny-real-smoke-workflow`.
 - Files touched: `scripts/smoke_tiny_real_no_api.sh`, `configs/coding.tiny_real.example.yaml`, `docs/tiny_real_workflow.md`, `tests/test_tiny_real_script_exists.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added a tiny-real no-API smoke workflow that validates local paths, checks for supported sibling data, builds a redacted tiny sample, prepares coding units, runs mock coding, conditionally builds a WikiTactics bridge validation report, builds an adjudication queue, builds sequence features, and prepares an offline batch cost estimate for a hypothetical pilot.

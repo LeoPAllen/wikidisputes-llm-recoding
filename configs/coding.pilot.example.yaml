@@ -1,0 +1,60 @@
+# Example guarded API pilot config. Do not put credentials in this file.
+# This config is for preflight and offline batch-cost estimation only.
+
+version: 1
+run_name: guarded_api_pilot_example
+
+inputs:
+  units_path: tests/fixtures/tiny_real_units.csv
+  gold_path: tests/fixtures/tiny_real_gold_bridge.csv
+  source_files_config: configs/source_files.example.yaml
+  paths_config: configs/paths.example.yaml
+
+codebook:
+  version: v0.1.0
+  manifest_path: codebooks/manifest.yaml
+  files:
+    - codebooks/v0.1.0/knowledge_staking.md
+    - codebooks/v0.1.0/knowledge_integration.md
+    - codebooks/v0.1.0/discourse_controls.md
+    - codebooks/v0.1.0/wikitactics_bridge.md
+    - codebooks/v0.1.0/examples.jsonl
+
+schemas:
+  knowledge_staking: schemas/v0.1.0/knowledge_staking.schema.json
+  knowledge_integration: schemas/v0.1.0/knowledge_integration.schema.json
+  discourse_controls: schemas/v0.1.0/discourse_controls.schema.json
+
+prompt_files: []
+
+tasks:
+  knowledge_staking:
+    model_profile: pilot_openai_compatible
+    schema: knowledge_staking
+
+model_profiles:
+  pilot_openai_compatible:
+    provider: openai_compatible
+    model: coding-small-pilot
+    api_enabled: true
+    dry_run: false
+    enable_flag_env: WIKIDISPUTES_ENABLE_OPENAI_COMPATIBLE
+    key_env_var: OPENAI_API_KEY
+    base_url_env_var: OPENAI_BASE_URL
+    input_cost_per_1m_tokens_usd: 0.15
+    output_cost_per_1m_tokens_usd: 0.60
+    max_output_tokens: 400
+    temperature: 0
+
+cost_controls:
+  max_units: 3
+  max_retries: 0
+  max_estimated_cost_usd: 0.01
+  require_cache: true
+  require_raw_response_logging: true
+  require_manifest: true
+  require_cost_estimate_first: true
+
+write_policy:
+  allow_writes_outside_repo: false
+  output_dir: outputs/
