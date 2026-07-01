@@ -2,6 +2,23 @@
 
 ## 2026-07-01
 
+- Branch: `codex/12-mock-runner`.
+- Files touched: `src/wikidisputes_coding/providers/__init__.py`, `src/wikidisputes_coding/providers/base.py`, `src/wikidisputes_coding/providers/mock.py`, `src/wikidisputes_coding/parser.py`, `src/wikidisputes_coding/cache.py`, `src/wikidisputes_coding/manifest.py`, `src/wikidisputes_coding/runner.py`, `src/wikidisputes_coding/cli.py`, `tests/test_runner_mock.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added a deterministic no-API provider interface and mock provider that returns local structured JSON for each configured task without API keys, network calls, or remote model code.
+- Added an offline runner that loads canonical units from config, builds sequential contexts, renders prompts, runs each task separately, calls the mock provider, parses responses through the existing Pydantic structured models, caches responses, writes raw response JSON files, writes a run manifest, and emits long-format result/request/response tables.
+- Added `wikicode run --config PATH --provider mock`. The CLI supports only the mock provider by default.
+- Output paths follow the requested layout under ignored `outputs/coding_runs/{run_id}/`: `manifest.json`, `coding_results_long.parquet`, `llm_requests.parquet`, `llm_responses.parquet`, and `raw_responses/*.json`.
+- Guardrail decision: no parquet engine is installed in the current local environment and no network-dependent dependency install was authorized, so the `.parquet` artifact paths currently contain deterministic JSONL fallback tables. The manifest records `storage_format=jsonl_fallback_with_parquet_extension`.
+- Added runner tests covering mock structured output validity, cache round-trips, artifact creation, manifest contents, task coverage, long-format rows, raw response files, cache reuse, and CLI execution.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/12-mock-runner`, `wikicode run --config configs/coding.default.yaml --provider mock`, `.venv/bin/wikicode run --config configs/coding.default.yaml --provider mock`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI status: plain `wikicode ...` failed because `wikicode` is not installed on PATH in this shell; `.venv/bin/wikicode run --config configs/coding.default.yaml --provider mock` passed and wrote run `mock_d5f11d836734`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `60 passed`.
+- Verification: generated outputs remained in ignored repo-local paths, no sibling source files were read or modified, no API keys or clients were added, and provider execution is deterministic/local.
+- Unresolved issues: true parquet serialization should be enabled later by explicitly adding a local parquet dependency such as pyarrow or a documented writer.
+- Next step: add a reviewed real-provider interface only if a future task explicitly authorizes API/provider work.
+
+## 2026-07-01
+
 - Branch: `codex/11-prompt-renderer`.
 - Files touched: `prompts/v0.1.0/base/system.md`, `prompts/v0.1.0/base/knowledge_staking_user.jinja`, `prompts/v0.1.0/base/knowledge_integration_user.jinja`, `prompts/v0.1.0/base/discourse_controls_user.jinja`, `src/wikidisputes_coding/prompts.py`, `tests/test_prompts.py`, and `PROJECT_HISTORY.md`.
 - Added a dependency-free prompt renderer with static-prefix discipline for future prompt caching. The renderer orders static system/task rules, task codebook, schema instructions, and configured examples before variable dispute context and target utterance.

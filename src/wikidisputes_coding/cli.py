@@ -11,6 +11,7 @@ from wikidisputes_coding.external_paths import (
     resolve_configured_path,
 )
 from wikidisputes_coding.ingest.prepare import prepare_coding_units_from_config
+from wikidisputes_coding.runner import run_offline_coding
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -54,6 +55,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Coding config YAML file.",
     )
 
+    run_parser = subparsers.add_parser(
+        "run",
+        help="Run an offline coding workflow with a deterministic provider.",
+    )
+    run_parser.add_argument(
+        "--config",
+        required=True,
+        help="Coding config YAML file.",
+    )
+    run_parser.add_argument(
+        "--provider",
+        default="mock",
+        choices=["mock"],
+        help="Offline provider to use. Only mock is supported.",
+    )
+
     return parser
 
 
@@ -69,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
         return validate_config_command(Path(args.config))
     if args.command == "prepare-units":
         return prepare_units_command(Path(args.config))
+    if args.command == "run":
+        return run_command(Path(args.config), args.provider)
 
     parser.print_help()
     return 0
@@ -125,6 +144,22 @@ def prepare_units_command(config_path: Path) -> int:
     print(f"rows: {len(result.coding_units)}")
     for warning in result.warnings:
         print(f"warning: {warning}")
+    print("status: ok")
+    return 0
+
+
+def run_command(config_path: Path, provider: str) -> int:
+    try:
+        artifacts = run_offline_coding(config_path=config_path, provider_name=provider)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    print(f"run_id: {artifacts.run_id}")
+    print(f"manifest: {artifacts.manifest_path}")
+    print(f"coding_results_long: {artifacts.coding_results_path}")
+    print(f"llm_requests: {artifacts.llm_requests_path}")
+    print(f"llm_responses: {artifacts.llm_responses_path}")
+    print(f"raw_responses: {artifacts.raw_responses_dir}")
     print("status: ok")
     return 0
 
