@@ -2,6 +2,20 @@
 
 ## 2026-07-01
 
+- Branch: `codex/10-sequential-context-builder`.
+- Files touched: `src/wikidisputes_coding/context.py`, `tests/test_context.py`, and `PROJECT_HISTORY.md`.
+- Added a sequential utterance context builder for canonical `coding_units` rows. It groups rows by dispute, sorts by `utterance_index`, includes the previous N utterances, excludes future utterances by default, can include the dispute opening, can include or exclude prior edit summaries, and can include speaker/timestamp/edit-summary metadata.
+- Rendered contexts clearly mark the target utterance with explicit start/end markers and state that labels apply only to the target utterance while prior utterances are context.
+- Added deterministic `input_hash` and `context_hash` values, approximate token counts, context unit-id provenance, and truncation flags for character-limited contexts.
+- Added fixture-only tests covering no-future context windows, dispute-opening inclusion, edit-summary filtering, optional speaker metadata, deterministic hashes, truncation, dispute grouping, and compatibility with checked-in synthetic units.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/10-sequential-context-builder`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `49 passed`.
+- Verification: no sibling source data were read or modified, no API/client/network workflow code was added, and tests use in-memory or checked-in tiny synthetic fixture rows only.
+- Unresolved issues: context output is currently an in-memory builder only; no CLI or persisted context table has been added yet.
+- Next step: wire contexts into an offline prompt/run artifact once the coding execution layer exists.
+
+## 2026-07-01
+
 - Branch: `codex/09-safe-ingest`.
 - Files touched: `src/wikidisputes_coding/ingest/__init__.py`, `src/wikidisputes_coding/ingest/wikidisputes.py`, `src/wikidisputes_coding/ingest/wikitactics.py`, `src/wikidisputes_coding/ingest/prior_outputs.py`, `src/wikidisputes_coding/ingest/prepare.py`, `src/wikidisputes_coding/cli.py`, `scripts/prepare_coding_units.py`, `docs/ingest.md`, `tests/test_ingest.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added read-only ingesters for known WikiDisputes CSV/JSON files, WikiTactics CSV/JSON files, and the prior processed WikiTactics CSV. The transforms normalize to canonical `coding_units`, preserve `source_dataset` and `source_file`, keep per-dispute utterance order, infer or preserve escalation labels, preserve self-resolution markers when present, and create deterministic `unit_id`/`source_row_hash` values.
