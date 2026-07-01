@@ -2,6 +2,18 @@
 
 ## 2026-07-01
 
+- Branch: `codex/19-tiny-real-smoke-workflow`.
+- Files touched: `scripts/smoke_tiny_real_no_api.sh`, `configs/coding.tiny_real.example.yaml`, `docs/tiny_real_workflow.md`, `tests/test_tiny_real_script_exists.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added a tiny-real no-API smoke workflow that validates local paths, checks for supported sibling data, builds a redacted tiny sample, prepares coding units, runs mock coding, conditionally builds a WikiTactics bridge validation report, builds an adjudication queue, builds sequence features, and prepares an offline batch cost estimate for a hypothetical pilot.
+- The script skips cleanly with `status: skipped` if `configs/paths.local.yaml` is absent, the configured data directory is missing, supported sibling source files are absent, or the tiny-real builder returns zero utterances.
+- Added workflow documentation covering local path prerequisites, supported source files, username redaction, sample-size environment variables, output locations, and no-API guardrails.
+- Guardrail decision: sibling data are read-only, usernames are redacted by default, sample size defaults to at most 3 disputes and 15 utterances, generated artifacts stay under repo-local ignored output directories or checked-in tiny fixture paths, and the workflow uses only `--provider mock` plus `prepare-batch` with live provider flags disabled.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/19-tiny-real-smoke-workflow`, `bash scripts/smoke_tiny_real_no_api.sh`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI/test status: `bash scripts/smoke_tiny_real_no_api.sh` passed using `.venv/bin/wikicode` and `.venv/bin/python`; the bridge validation step skipped clearly because the sampled tiny-real bridge file had no label rows; plain `pytest -q` failed because `pytest` is not installed on PATH in this shell; `.venv/bin/pytest -q` passed with `82 passed`.
+- Verification: no sibling files were modified, no API calls were made, and running the tiny-real smoke script did not change tracked tiny fixture files in this checkout.
+
+## 2026-07-01
+
 - Branch: `codex/18-no-api-smoke-workflow`.
 - Files touched: `scripts/smoke_no_api.sh`, `docs/no_api_workflow.md`, `tests/test_smoke_script_exists.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added a one-command no-API smoke workflow that validates local paths when configured, validates the default coding config, rebuilds synthetic fixtures, prepares units, runs deterministic mock coding, validates against synthetic gold, builds an adjudication queue, builds sequence features, prepares an offline batch cost estimate, and prints output paths.

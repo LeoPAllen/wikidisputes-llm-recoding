@@ -1,6 +1,11 @@
 # Example config for sanitized tiny-real fixtures built inside this repo.
 # Build first with:
-#   python scripts/build_tiny_real_fixtures.py --redact-usernames
+#   python scripts/build_tiny_real_fixtures.py --paths-config configs/paths.local.yaml --redact-usernames
+#
+# The smoke workflow `bash scripts/smoke_tiny_real_no_api.sh` builds these
+# fixtures from a tiny sibling-data sample when configs/paths.local.yaml exists.
+# Source data remain read-only and generated run outputs stay under ignored
+# repo-local directories.
 
 version: 1
 run_name: tiny_real_example
@@ -9,6 +14,8 @@ inputs:
   units_path: tests/fixtures/tiny_real_units.csv
   gold_path: tests/fixtures/tiny_real_gold_bridge.csv
   source_files_config: configs/source_files.example.yaml
+  # Keep tracked configs portable. The builder script receives paths.local.yaml
+  # explicitly, while config validation can use the tracked example.
   paths_config: configs/paths.example.yaml
 
 codebook:
