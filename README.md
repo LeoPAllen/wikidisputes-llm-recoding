@@ -8,6 +8,8 @@ Raw full-corpus data remain outside git. Keep data in the parent `../data` tree,
 
 All no-API work comes first. The repository should support local inspection, schema checks, deterministic transforms, sampling, test fixtures, and offline evaluation before any external API workflow is considered. There is no API code in this bootstrap.
 
+The measurement basis is documented in [docs/literature_measurement_basis.md](docs/literature_measurement_basis.md). In short: LLM labels are fallible measurements, the human-authored codebook controls construct meaning, WikiTactics is a bridge/benchmark rather than final theory ground truth, and every run must preserve enough provenance for audit.
+
 ## Repository Boundaries
 
 - Read from sibling resources only when they are explicitly relevant to the task.

@@ -2,6 +2,17 @@
 
 ## 2026-07-01
 
+- Branch: `codex/21-literature-measurement-basis`.
+- Files touched: `docs/literature_measurement_basis.md`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added a concise repo-internal measurement basis document for implementation and auditability. It states that LLM labels are fallible measurements, the human-authored codebook controls construct meaning, WikiTactics is a benchmark/bridge rather than final ground truth, validation requires human-coded theory labels, prompt/model sensitivity should be reported, downstream sequence estimates should be checked for robustness to annotation choices, cost controls are part of research design, and every run must preserve key provenance.
+- Summarized only implementation-relevant points from the local funding request: need for theory-driven recoding, sequence-aware utterance interpretation, validation/sensitivity/adjudication, and budget/cost implications for pilots and reruns.
+- Docs note: `docs/cost_controls.md` was requested for reading but does not exist on current `main`; cost-control logic was read from current README/API pilot docs and reflected in the new measurement basis.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/21-literature-measurement-basis`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH in this shell; `.venv/bin/pytest -q` passed with `86 passed`.
+- Verification: no citations or literature claims were fabricated, no sibling files were modified, and the funding request was read only because it was explicitly requested.
+
+## 2026-07-01
+
 - Branch: `codex/20-guarded-api-pilot`.
 - Files touched: `docs/api_pilot_checklist.md`, `configs/coding.pilot.example.yaml`, `scripts/run_pilot_guarded.sh`, `tests/test_pilot_guard.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added a guarded API pilot checklist and preflight script for a tiny one-task pilot. The script requires `--i-understand-this-will-use-api-credits`, validates the pilot config, runs offline `prepare-batch` first, computes an estimated cost from configured pricing placeholders, compares it against `cost_controls.max_estimated_cost_usd`, checks provider enable and credential env vars, prints provider/model profile/model/cost details, and stops before any real API call.
