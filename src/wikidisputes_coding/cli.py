@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from wikidisputes_coding import __version__
+from wikidisputes_coding.adjudication import build_adjudication_queue
 from wikidisputes_coding.config import format_validation_result, validate_config
 from wikidisputes_coding.external_paths import (
     DEFAULT_PATHS_CONFIG,
@@ -12,6 +13,8 @@ from wikidisputes_coding.external_paths import (
 )
 from wikidisputes_coding.ingest.prepare import prepare_coding_units_from_config
 from wikidisputes_coding.runner import run_offline_coding
+from wikidisputes_coding.stability import build_stability_report
+from wikidisputes_coding.validation import validate_run
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -71,6 +74,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Offline provider to use. Only mock is supported.",
     )
 
+    validate_run_parser = subparsers.add_parser(
+        "validate-run",
+        help="Validate long-format run results against long-format gold labels.",
+    )
+    validate_run_parser.add_argument("--run-dir", required=True, help="Run directory.")
+    validate_run_parser.add_argument("--gold", required=True, help="Gold labels CSV.")
+
+    stability_parser = subparsers.add_parser(
+        "stability-report",
+        help="Compare multiple run directories for prompt and label stability.",
+    )
+    stability_parser.add_argument("--runs", nargs="+", required=True, help="Run directories.")
+
+    adjudication_parser = subparsers.add_parser(
+        "build-adjudication-queue",
+        help="Build an adjudication queue for a run directory.",
+    )
+    adjudication_parser.add_argument("--run-dir", required=True, help="Run directory.")
+
     return parser
 
 
@@ -88,6 +110,12 @@ def main(argv: list[str] | None = None) -> int:
         return prepare_units_command(Path(args.config))
     if args.command == "run":
         return run_command(Path(args.config), args.provider)
+    if args.command == "validate-run":
+        return validate_run_command(Path(args.run_dir), Path(args.gold))
+    if args.command == "stability-report":
+        return stability_report_command([Path(path) for path in args.runs])
+    if args.command == "build-adjudication-queue":
+        return build_adjudication_queue_command(Path(args.run_dir))
 
     parser.print_help()
     return 0
@@ -160,6 +188,35 @@ def run_command(config_path: Path, provider: str) -> int:
     print(f"llm_requests: {artifacts.llm_requests_path}")
     print(f"llm_responses: {artifacts.llm_responses_path}")
     print(f"raw_responses: {artifacts.raw_responses_dir}")
+    print("status: ok")
+    return 0
+
+
+def validate_run_command(run_dir: Path, gold_path: Path) -> int:
+    report = validate_run(run_dir, gold_path)
+    overall = report.metrics["overall"]
+    print(f"validation_report: {report.report_path}")
+    print(f"precision: {overall['precision']}")
+    print(f"recall: {overall['recall']}")
+    print(f"f1: {overall['f1']}")
+    print("status: ok")
+    return 0
+
+
+def stability_report_command(run_dirs: list[Path]) -> int:
+    report = build_stability_report(run_dirs)
+    print(f"stability_report: {report.report_path}")
+    print(f"label_flips: {len(report.report['label_flips'])}")
+    print(f"subdimension_instability: {len(report.report['subdimension_instability'])}")
+    print(f"prompt_instability: {len(report.report['prompt_instability'])}")
+    print("status: ok")
+    return 0
+
+
+def build_adjudication_queue_command(run_dir: Path) -> int:
+    queue = build_adjudication_queue(run_dir)
+    print(f"adjudication_queue: {queue.queue_path}")
+    print(f"items: {len(queue.rows)}")
     print("status: ok")
     return 0
 

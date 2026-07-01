@@ -2,6 +2,22 @@
 
 ## 2026-07-01
 
+- Branch: `codex/13-validation-adjudication`.
+- Files touched: `src/wikidisputes_coding/validation.py`, `src/wikidisputes_coding/stability.py`, `src/wikidisputes_coding/adjudication.py`, `src/wikidisputes_coding/cli.py`, `docs/validation.md`, `docs/adjudication.md`, `tests/test_validation.py`, `tests/test_stability.py`, `tests/test_adjudication.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added long-format validation for many-to-many labels, including precision, recall, F1, binary accuracy, Cohen's kappa, per-task metrics, and per-task/per-label metrics.
+- Added prompt/label stability reporting across multiple run directories, including label flips, subdimension instability, and prompt hash instability.
+- Added adjudication queue construction for parse failures, low confidence, missing evidence spans, `unclear=true`, prompt instability, model disagreement, and opening/early sequence positions.
+- Added CLI commands: `wikicode validate-run --run-dir PATH --gold PATH`, `wikicode stability-report --runs RUN_DIRS...`, and `wikicode build-adjudication-queue --run-dir PATH`.
+- Added validation/adjudication docs that state WikiTactics is a bridge/benchmark signal, not final theory ground truth.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/13-validation-adjudication`, `wikicode run --config configs/coding.default.yaml --provider mock`, `.venv/bin/wikicode run --config configs/coding.default.yaml --provider mock`, `.venv/bin/wikicode validate-run --run-dir outputs/coding_runs/mock_d5f11d836734 --gold tests/fixtures/synthetic_gold.csv`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI status: plain `wikicode ...` failed because `wikicode` is not installed on PATH in this shell; `.venv/bin/wikicode run ...` passed and `.venv/bin/wikicode validate-run ...` wrote `outputs/coding_runs/mock_d5f11d836734/validation_report.json`.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `64 passed`.
+- Verification: generated outputs remained in ignored repo-local paths, no sibling source files were read or modified, and no API/network/provider code was added.
+- Unresolved issues: validation reads the runner's current JSONL fallback tables with `.parquet` filenames until true parquet serialization is explicitly added.
+- Next step: integrate adjudication queue review outputs with a future human coding workflow.
+
+## 2026-07-01
+
 - Branch: `codex/12-mock-runner`.
 - Files touched: `src/wikidisputes_coding/providers/__init__.py`, `src/wikidisputes_coding/providers/base.py`, `src/wikidisputes_coding/providers/mock.py`, `src/wikidisputes_coding/parser.py`, `src/wikidisputes_coding/cache.py`, `src/wikidisputes_coding/manifest.py`, `src/wikidisputes_coding/runner.py`, `src/wikidisputes_coding/cli.py`, `tests/test_runner_mock.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added a deterministic no-API provider interface and mock provider that returns local structured JSON for each configured task without API keys, network calls, or remote model code.
