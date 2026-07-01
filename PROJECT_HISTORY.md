@@ -2,6 +2,21 @@
 
 ## 2026-07-01
 
+- Branch: `codex/14-sequence-features`.
+- Files touched: `src/wikidisputes_coding/features.py`, `src/wikidisputes_coding/runner.py`, `src/wikidisputes_coding/cli.py`, `docs/sequence_features.md`, `tests/test_features.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added deterministic downstream sequence feature building from local run artifacts, including utterance-level prior counts/distances and dispute-level staking, integration, control, attack, repetition, ordering, and proportion features.
+- Added `wikicode build-features --run-dir PATH`, which writes `utterance_sequence_features.parquet` and `dispute_sequence_features.parquet` into the ignored run directory using the existing JSONL fallback table format.
+- Added `utterance_index` to future `llm_requests.parquet` rows so sequence order is explicit in run artifacts, while the feature builder retains a unit-id fallback for older runs.
+- Added sequence feature documentation and fixture-based tests for utterance/dispute feature values and ordering fallback behavior.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/14-sequence-features`, `wikicode run --config configs/coding.default.yaml --provider mock`, `.venv/bin/wikicode run --config configs/coding.default.yaml --provider mock`, `wikicode build-features --run-dir outputs/coding_runs/mock_d5f11d836734`, `.venv/bin/wikicode build-features --run-dir outputs/coding_runs/mock_d5f11d836734`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI status: plain `wikicode ...` failed because `wikicode` is not installed on PATH in this shell; `.venv/bin/wikicode run ...` and `.venv/bin/wikicode build-features ...` passed, writing 12 utterance feature rows and 3 dispute feature rows.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `66 passed`.
+- Verification: generated outputs remained in ignored repo-local paths, no sibling source files were read or modified, and no API/network/provider code was added.
+- Unresolved issues: sequence feature artifacts use the runner's JSONL fallback table format with `.parquet` filenames until true parquet serialization is explicitly added.
+- Next step: add optional covariate joins only after the canonical source-disputes table is implemented.
+
+## 2026-07-01
+
 - Branch: `codex/13-validation-adjudication`.
 - Files touched: `src/wikidisputes_coding/validation.py`, `src/wikidisputes_coding/stability.py`, `src/wikidisputes_coding/adjudication.py`, `src/wikidisputes_coding/cli.py`, `docs/validation.md`, `docs/adjudication.md`, `tests/test_validation.py`, `tests/test_stability.py`, `tests/test_adjudication.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added long-format validation for many-to-many labels, including precision, recall, F1, binary accuracy, Cohen's kappa, per-task metrics, and per-task/per-label metrics.
