@@ -6,6 +6,7 @@ from pathlib import Path
 from wikidisputes_coding import __version__
 from wikidisputes_coding.adjudication import build_adjudication_queue
 from wikidisputes_coding.config import format_validation_result, validate_config
+from wikidisputes_coding.costing import estimate_cost_from_config, format_cost_estimate
 from wikidisputes_coding.external_paths import (
     DEFAULT_PATHS_CONFIG,
     read_external_paths,
@@ -100,6 +101,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     features_parser.add_argument("--run-dir", required=True, help="Run directory.")
 
+    estimate_parser = subparsers.add_parser(
+        "estimate-cost",
+        help="Dry-run token and cost estimates without API calls.",
+    )
+    estimate_parser.add_argument("--config", required=True, help="Coding config YAML file.")
+    estimate_parser.add_argument(
+        "--pricing",
+        default=None,
+        help="Optional pricing YAML. Defaults to bundled placeholder pricing.",
+    )
+    estimate_parser.add_argument(
+        "--override-cost-limit",
+        action="store_true",
+        help="Print estimates even when they exceed max_estimated_cost_eur.",
+    )
+
     return parser
 
 
@@ -125,6 +142,12 @@ def main(argv: list[str] | None = None) -> int:
         return build_adjudication_queue_command(Path(args.run_dir))
     if args.command == "build-features":
         return build_features_command(Path(args.run_dir))
+    if args.command == "estimate-cost":
+        return estimate_cost_command(
+            Path(args.config),
+            Path(args.pricing) if args.pricing else None,
+            args.override_cost_limit,
+        )
 
     parser.print_help()
     return 0
@@ -237,6 +260,28 @@ def build_features_command(run_dir: Path) -> int:
     print(f"utterance_rows: {artifacts.utterance_count}")
     print(f"dispute_rows: {artifacts.dispute_count}")
     print("status: ok")
+    return 0
+
+
+def estimate_cost_command(
+    config_path: Path,
+    pricing_path: Path | None,
+    override_cost_limit: bool,
+) -> int:
+    try:
+        estimate = estimate_cost_from_config(
+            config_path,
+            pricing_path=pricing_path,
+            override_cost_limit=override_cost_limit,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    print(format_cost_estimate(estimate))
+    if estimate.blocked:
+        print("error: estimated EUR cost exceeds cost_controls.max_estimated_cost_eur")
+        print("hint: rerun with --override-cost-limit to acknowledge the estimate")
+        return 1
     return 0
 
 

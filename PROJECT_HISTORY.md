@@ -2,6 +2,22 @@
 
 ## 2026-07-01
 
+- Branch: `codex/15-cost-estimator`.
+- Files touched: `src/wikidisputes_coding/costing.py`, `src/wikidisputes_coding/cli.py`, `configs/pricing.example.yaml`, `docs/cost_controls.md`, `tests/test_costing.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added a no-API dry-run token and EUR cost estimator that renders actual task prompts, approximates input/output tokens, reports per-task and per-model-profile estimates, estimates full-run cost, and prints clearly labeled batch-discount and static-prefix cache-savings scenarios.
+- Added `wikicode estimate-cost --config PATH` with an optional pricing file and `--override-cost-limit` for configs that define `cost_controls.max_estimated_cost_eur`.
+- Added example pricing config with zero-cost local placeholder pricing and illustrative nonzero remote-style pricing. No API client, API key, remote provider, or network-dependent workflow was added.
+- Added cost-control docs describing the dry-run nature, token approximation, EUR guardrail, batch-discount estimate, and static-prefix cache-savings estimate.
+- Added tests for deterministic estimates, per-task profile accounting, cache/batch scenarios, blocking and override behavior, CLI output, and formatted reports.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/15-cost-estimator`, `wikicode estimate-cost --config configs/coding.default.yaml`, `.venv/bin/wikicode estimate-cost --config configs/coding.default.yaml`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI status: plain `wikicode ...` failed because `wikicode` is not installed on PATH in this shell; `.venv/bin/wikicode estimate-cost --config configs/coding.default.yaml` passed with 36 requests, 88,049 approximate input tokens, 7,920 estimated output tokens, and zero EUR cost for the local placeholder profile.
+- Test status: plain `pytest -q` failed because `pytest` is not installed on PATH; `.venv/bin/pytest -q` passed with `71 passed`.
+- Verification: estimator only reads local configs, fixtures, prompts, and schemas; no sibling source files were read or modified, and no API/network/provider code was added.
+- Unresolved issues: token counts remain approximate and pricing values are local estimates, not provider quotes.
+- Next step: wire the EUR cost guardrail into future non-mock provider execution before any authorized API work runs.
+
+## 2026-07-01
+
 - Branch: `codex/14-sequence-features`.
 - Files touched: `src/wikidisputes_coding/features.py`, `src/wikidisputes_coding/runner.py`, `src/wikidisputes_coding/cli.py`, `docs/sequence_features.md`, `tests/test_features.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added deterministic downstream sequence feature building from local run artifacts, including utterance-level prior counts/distances and dispute-level staking, integration, control, attack, repetition, ordering, and proportion features.

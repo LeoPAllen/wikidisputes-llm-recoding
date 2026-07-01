@@ -49,6 +49,7 @@ wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures
 wikicode stability-report --runs outputs/coding_runs/RUN_A outputs/coding_runs/RUN_B
 wikicode build-adjudication-queue --run-dir outputs/coding_runs/RUN_ID
 wikicode build-features --run-dir outputs/coding_runs/RUN_ID
+wikicode estimate-cost --config configs/coding.default.yaml
 ```
 
 `wikicode doctor` reports the local offline/no-API mode. `wikicode validate-paths` checks that configured external sibling paths exist when `configs/paths.local.yaml` is present. Missing local path config is allowed so CI and fresh clones do not fail. `wikicode validate-config` checks coding configs for required codebook files, schemas, prompt files when configured, task model profiles, cost controls, write policy, and secret-like keys.
@@ -56,6 +57,7 @@ wikicode build-features --run-dir outputs/coding_runs/RUN_ID
 `wikicode run` currently supports only the deterministic local `mock` provider. It performs no network calls and writes ignored run artifacts under `outputs/coding_runs/`.
 `wikicode validate-run`, `wikicode stability-report`, and `wikicode build-adjudication-queue` support offline quality checks and review queues for local run artifacts. WikiTactics-derived labels are bridge/benchmark signals, not final theory ground truth.
 `wikicode build-features` creates deterministic utterance- and dispute-level sequence features from a local run directory.
+`wikicode estimate-cost` performs a no-API dry run for approximate token and EUR cost estimates before any provider integration.
 
 ## Current Stage
 
