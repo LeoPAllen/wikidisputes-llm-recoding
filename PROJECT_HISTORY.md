@@ -2,6 +2,19 @@
 
 ## 2026-07-01
 
+- Branch: `codex/16-provider-adapters`.
+- Files touched: `src/wikidisputes_coding/providers/openai_compatible.py`, `src/wikidisputes_coding/providers/litellm_provider.py`, `src/wikidisputes_coding/providers/__init__.py`, `docs/providers.md`, `configs/coding.api.example.yaml`, `configs/litellm.config.example.yaml`, `tests/test_openai_compatible_provider.py`, `tests/test_litellm_provider.py`, `README.md`, and `PROJECT_HISTORY.md`.
+- Added disabled-by-default OpenAI-compatible and LiteLLM provider adapters with explicit live-mode env flags, env-only credential lookup, model alias resolution, local endpoint env hooks, dry-run request rendering, and sanitized request logs that never include secret values.
+- Kept optional dependencies lazy: dry-run and missing-configuration paths do not import `openai` or `litellm`, and tests make no real API or network calls.
+- Added provider documentation and example API/LiteLLM configs that name environment variables without storing credentials. The default runner remains mock-only.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/16-provider-adapters`, `pytest -q`, `.venv/bin/pytest -q`, `wikicode run --config configs/coding.default.yaml --provider mock`, `.venv/bin/wikicode run --config configs/coding.default.yaml --provider mock`, `git diff --stat`, and `git status --short`.
+- CLI/test status: plain `pytest -q` and plain `wikicode ...` failed because those executables are not installed on PATH in this shell; `.venv/bin/pytest -q` passed with `74 passed`, and `.venv/bin/wikicode run --config configs/coding.default.yaml --provider mock` passed with run `mock_d5f11d836734`.
+- Verification: no sibling files were read or modified, no secrets were committed, no API calls were made, and generated run artifacts stayed under ignored repo-local `outputs/`.
+- Unresolved issues: adapters are library surfaces only and are intentionally not connected to `wikicode run`; live provider execution should remain blocked until a later task explicitly wires config, cost controls, and operator confirmation into the runner.
+- Next step: add audited API-run plumbing only after cost limits and explicit provider enablement are part of the command path.
+
+## 2026-07-01
+
 - Branch: `codex/14-sequence-features`.
 - Files touched: `src/wikidisputes_coding/features.py`, `src/wikidisputes_coding/runner.py`, `src/wikidisputes_coding/cli.py`, `docs/sequence_features.md`, `tests/test_features.py`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added deterministic downstream sequence feature building from local run artifacts, including utterance-level prior counts/distances and dispute-level staking, integration, control, attack, repetition, ordering, and proportion features.
