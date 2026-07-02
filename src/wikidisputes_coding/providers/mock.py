@@ -22,6 +22,7 @@ class MockProvider:
             prompt_hash=request.prompt_hash,
             response_text=response_text,
             response_hash=_sha256(response_text),
+            cache_key="",
             cached=False,
         )
 

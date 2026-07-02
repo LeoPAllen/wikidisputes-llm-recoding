@@ -1,5 +1,22 @@
 # Project History
 
+## 2026-07-02
+
+- Branch: `codex/23-comprehensive-audit-hardening`.
+- Files touched: runner/cache/config/context/manifest/table utilities, batch preparation/parsing, validation/adjudication/stability/features, CLI, provider dataclasses, smoke scripts, CI workflow, docs, configs, tests, README, and `PROJECT_HISTORY.md`.
+- Replaced the misleading `.parquet` JSONL artifact contract with canonical `.jsonl` run tables plus CSV mirrors where useful. Readers keep compatibility for older `.parquet`-named JSONL outputs.
+- Added unique run IDs by default, explicit run-id overwrite protection, stable repo-local cache defaults under `outputs/cache/`, and cache keys covering unit/task, input/context, prompt, codebook, schema, model profile/provider/model, temperature, and max output tokens.
+- Replaced the custom YAML-like parser with `yaml.safe_load`, added `PyYAML`, and tightened config validation for secret-like keys and literal API-key-like values.
+- Added codebook hashing from `codebooks/manifest.yaml` and `wikicode codebook-hash`; added offline cost estimation with `wikicode estimate-cost` and `configs/pricing.example.yaml`.
+- Runner and batch metadata now preserve run, config, input, codebook, prompt, schema, model, cache, no-API, and hash provenance in manifests and row-level outputs.
+- Updated validation, adjudication, sequence features, stability, batch parsing, smoke workflows, docs, and CI to use canonical JSONL artifacts and the first-class cost estimator.
+- Added `docs/cost_controls.md` and `docs/audit_hardening_report.md`; updated workflow docs to state that WikiTactics bridge labels are not theory gold labels and live provider paths remain disabled/unwired.
+- Checks run: `conda run -n research_base python -m pip install -e ".[dev]"` (first failed under restricted network, then passed after approved network escalation), `conda run -n research_base python -m compileall src tests`, `conda run -n research_base pytest -q`, `conda run -n research_base wikicode --help`, `conda run -n research_base wikicode doctor`, `conda run -n research_base wikicode validate-config --config configs/coding.default.yaml`, `conda run -n research_base wikicode codebook-hash --manifest codebooks/manifest.yaml`, `conda run -n research_base python scripts/build_synthetic_fixtures.py`, `conda run -n research_base wikicode prepare-units --config configs/coding.default.yaml`, `conda run -n research_base wikicode estimate-cost --config configs/coding.default.yaml`, `conda run -n research_base wikicode run --config configs/coding.default.yaml --provider mock`, `conda run -n research_base wikicode validate-run --run-dir outputs/coding_runs/mock_20260702T112727920565Z_e2d4669c --gold tests/fixtures/synthetic_gold.csv`, `conda run -n research_base wikicode build-adjudication-queue --run-dir outputs/coding_runs/mock_20260702T112727920565Z_e2d4669c`, `conda run -n research_base wikicode build-features --run-dir outputs/coding_runs/mock_20260702T112727920565Z_e2d4669c`, `conda run -n research_base wikicode prepare-batch --config configs/coding.default.yaml --task knowledge_staking`, `conda run -n research_base bash scripts/smoke_no_api.sh`, `conda run -n research_base bash scripts/run_pilot_guarded.sh` without confirmation, and `git diff --stat`.
+- Test status: compileall passed; pytest passed with `97 passed`; smoke passed and printed JSONL output paths; guarded pilot refused without `--i-understand-this-will-use-api-credits` with the expected nonzero safety exit.
+- Guardrail decisions: no API calls were made, no live provider tests were added, live provider adapters remain dry-run/disabled by default, batch mode prepares/parses files only, sibling data were read only via path validation and not modified, and generated outputs stayed under ignored repo-local paths.
+- Unresolved issues: true parquet writing remains intentionally unimplemented; provider-specific live execution remains unwired until a future explicitly authorized API task; cost estimates remain approximate and depend on current pricing if pricing fields are added.
+- Next step: use this hardened no-API baseline for review before any guarded API pilot or full-corpus workflow is authorized.
+
 ## 2026-07-01
 
 - Branch: `codex/22-final-docs-pass`.

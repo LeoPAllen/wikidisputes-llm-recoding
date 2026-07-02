@@ -10,7 +10,7 @@ from wikidisputes_coding.validation import validate_run
 def test_validate_run_computes_many_to_many_metrics(tmp_path):
     run_dir = tmp_path / "run"
     _write_jsonl(
-        run_dir / "coding_results_long.parquet",
+        run_dir / "coding_results_long.jsonl",
         [
             {"unit_id": "u1", "task": "knowledge_staking", "label": "staking", "value": True},
             {"unit_id": "u1", "task": "knowledge_integration", "label": "integration", "value": True},
@@ -45,7 +45,7 @@ def test_validate_run_computes_many_to_many_metrics(tmp_path):
 def test_validation_normalizes_control_task_aliases(tmp_path):
     run_dir = tmp_path / "run"
     _write_jsonl(
-        run_dir / "coding_results_long.parquet",
+        run_dir / "coding_results_long.jsonl",
         [
             {
                 "unit_id": "u1",

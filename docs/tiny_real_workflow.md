@@ -30,8 +30,9 @@ If `configs/paths.local.yaml` or supported sibling data are absent, the script p
 6. Build a WikiTactics bridge validation report if bridge labels exist.
 7. Build an adjudication queue.
 8. Build sequence features.
-9. Prepare an offline batch request file for `knowledge_staking` to estimate a hypothetical API pilot cost without submitting anything.
-10. Print all important output paths.
+9. Run `wikicode estimate-cost` for a hypothetical API pilot estimate.
+10. Prepare an offline batch request file for `knowledge_staking` without submitting anything.
+11. Print all important output paths.
 
 ## Redaction And Size Controls
 
@@ -59,6 +60,7 @@ Generated fixture text is truncated by the fixture builder, and outputs are writ
 
 - Sibling source files are read-only.
 - The coding step uses `wikicode run --provider mock`.
-- The cost estimate uses `wikicode prepare-batch`, which records `submitted=false`.
+- The cost estimate uses `wikicode estimate-cost`, which renders prompts locally and performs no network calls.
+- Batch preparation uses `wikicode prepare-batch`, which records `submitted=false`.
 - Live provider flags are set to disabled values inside the script.
 - API keys and provider credentials are neither required nor read by this workflow.

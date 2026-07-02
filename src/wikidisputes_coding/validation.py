@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from wikidisputes_coding.runner import read_jsonl_table
+from wikidisputes_coding.tables import CODING_RESULTS_JSONL, read_jsonl_table
 
 
 TASK_ALIASES = {"control": "discourse_controls"}
@@ -58,7 +58,7 @@ def validate_run(run_dir: Path, gold_path: Path) -> ValidationReport:
 
 
 def _load_prediction_rows(run_dir: Path) -> list[dict[str, Any]]:
-    path = run_dir / "coding_results_long.parquet"
+    path = run_dir / CODING_RESULTS_JSONL
     rows = read_jsonl_table(path)
     return [_normalize_row(row) for row in rows if _truthy(row.get("value")) and row.get("label")]
 

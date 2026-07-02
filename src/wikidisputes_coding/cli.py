@@ -5,9 +5,11 @@ from pathlib import Path
 
 from wikidisputes_coding import __version__
 from wikidisputes_coding.adjudication import build_adjudication_queue
+from wikidisputes_coding.audit import codebook_manifest_metadata
 from wikidisputes_coding.batch import prepare_batch
 from wikidisputes_coding.batch_results import parse_batch_results
 from wikidisputes_coding.config import format_validation_result, validate_config
+from wikidisputes_coding.cost import estimate_cost
 from wikidisputes_coding.external_paths import (
     DEFAULT_PATHS_CONFIG,
     read_external_paths,
@@ -76,6 +78,19 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["mock"],
         help="Offline provider to use. Only mock is supported.",
     )
+    run_parser.add_argument("--run-id", help="Explicit run id. Refuses to overwrite existing run dir.")
+
+    estimate_parser = subparsers.add_parser(
+        "estimate-cost",
+        help="Estimate no-API request volume and approximate token/cost totals.",
+    )
+    estimate_parser.add_argument("--config", required=True, help="Coding config YAML file.")
+
+    codebook_hash_parser = subparsers.add_parser(
+        "codebook-hash",
+        help="Compute the codebook hash from codebooks/manifest.yaml hash_scope.",
+    )
+    codebook_hash_parser.add_argument("--manifest", required=True, help="Codebook manifest YAML file.")
 
     prepare_batch_parser = subparsers.add_parser(
         "prepare-batch",
@@ -132,7 +147,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "prepare-units":
         return prepare_units_command(Path(args.config))
     if args.command == "run":
-        return run_command(Path(args.config), args.provider)
+        return run_command(Path(args.config), args.provider, args.run_id)
+    if args.command == "estimate-cost":
+        return estimate_cost_command(Path(args.config))
+    if args.command == "codebook-hash":
+        return codebook_hash_command(Path(args.manifest))
     if args.command == "prepare-batch":
         return prepare_batch_command(Path(args.config), args.task)
     if args.command == "parse-batch-results":
@@ -205,9 +224,9 @@ def prepare_units_command(config_path: Path) -> int:
     return 0
 
 
-def run_command(config_path: Path, provider: str) -> int:
+def run_command(config_path: Path, provider: str, run_id: str | None = None) -> int:
     try:
-        artifacts = run_offline_coding(config_path=config_path, provider_name=provider)
+        artifacts = run_offline_coding(config_path=config_path, provider_name=provider, run_id=run_id)
     except ValueError as exc:
         print(f"error: {exc}")
         return 1
@@ -219,6 +238,35 @@ def run_command(config_path: Path, provider: str) -> int:
     print(f"raw_responses: {artifacts.raw_responses_dir}")
     print("status: ok")
     return 0
+
+
+def estimate_cost_command(config_path: Path) -> int:
+    try:
+        artifacts = estimate_cost(config_path=config_path)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    print(f"run_id: {artifacts.run_id}")
+    print(f"cost_estimate: {artifacts.estimate_path}")
+    print(f"request_count: {artifacts.estimate['request_count']}")
+    print(f"approx_total_tokens: {artifacts.estimate['approx_total_tokens']}")
+    print(f"estimated_cost_usd: {artifacts.estimate['estimated_cost_usd']}")
+    print("status: ok")
+    return 0
+
+
+def codebook_hash_command(manifest_path: Path) -> int:
+    try:
+        meta = codebook_manifest_metadata(manifest_path, Path.cwd())
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}")
+        return 1
+    print(f"codebook_version: {meta['codebook_version']}")
+    print(f"codebook_hash: {meta['codebook_hash']}")
+    print(f"manifest_current_hash: {meta['codebook_manifest_current_hash']}")
+    print(f"matches_manifest: {str(meta['codebook_hash_matches_manifest']).lower()}")
+    print("status: ok" if meta["codebook_hash_matches_manifest"] else "status: warning")
+    return 0 if meta["codebook_hash_matches_manifest"] else 1
 
 
 def prepare_batch_command(config_path: Path, task: str) -> int:

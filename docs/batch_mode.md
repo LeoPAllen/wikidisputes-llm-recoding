@@ -13,7 +13,7 @@ The command writes under ignored repo-local `outputs/batch_runs/{run_id}/`:
 - `{task}_requests.jsonl`: one request per coding unit.
 - `batch_manifest.json`: run id, task, request count, model profile, model alias, and `submitted=false`.
 - `cost_estimate.json`: approximate prompt characters/tokens. It does not apply provider pricing.
-- `llm_requests.parquet`: the existing JSONL fallback table format used by local runs.
+- `llm_requests.jsonl`: canonical request metadata table used by local runs.
 
 Each request has a `custom_id` formatted as:
 
@@ -21,7 +21,7 @@ Each request has a `custom_id` formatted as:
 {run_id}::{unit_id}::{task}
 ```
 
-The request body includes the configured model alias from `model_profiles`, the rendered system/user messages, JSON response formatting, and metadata for run id, unit id, task, prompt hash, model profile, and model alias.
+The request body includes the configured model alias from `model_profiles`, the rendered system/user messages, JSON response formatting, and metadata for run id, unit id, task, prompt hash, codebook hash, schema hash, model profile, and model alias.
 
 ## Submit Elsewhere
 
@@ -44,9 +44,9 @@ The parser accepts common result shapes:
 
 Parsed outputs are validated through the same structured parser used by `wikicode run`. Successful rows write the normal run artifacts in the batch directory:
 
-- `coding_results_long.parquet`
-- `llm_requests.parquet`
-- `llm_responses.parquet`
+- `coding_results_long.jsonl`
+- `llm_requests.jsonl`
+- `llm_responses.jsonl`
 - `raw_responses/*.json`
 - `manifest.json`
 

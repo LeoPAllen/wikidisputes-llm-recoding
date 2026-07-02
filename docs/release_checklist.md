@@ -18,7 +18,7 @@ Use this checklist before changing measurement definitions, running costly workf
 - Confirm no-API smoke workflow passes.
 - Confirm tiny-real smoke workflow passes or skips with a clear local-path message.
 - Use a tiny sample and one task unless explicitly reviewed.
-- Run `wikicode prepare-batch` first and inspect request JSONL.
+- Run `wikicode estimate-cost` first, then `wikicode prepare-batch` and inspect request JSONL.
 - Confirm the cost estimate is below `cost_controls.max_estimated_cost_usd`.
 - Confirm provider, model profile, model alias, pricing assumptions, and max output tokens.
 - Confirm required env vars are set locally and no secrets are in tracked files.
@@ -33,6 +33,7 @@ Use this checklist before changing measurement definitions, running costly workf
 - Confirm raw full-corpus data will not be copied into git.
 - Run a tiny-real smoke workflow immediately before scaling up.
 - Confirm batch files, manifests, request tables, response tables, raw-response paths, parse-failure routing, and adjudication queue paths.
+- Confirm canonical outputs use `.jsonl` filenames, with CSV mirrors only for inspection.
 - Confirm retry limits and cache behavior.
 - Confirm budget/cost cap and operator approval.
 - Plan validation, stability, adjudication, and rerun strategy before launch.

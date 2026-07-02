@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from wikidisputes_coding.parser import parse_provider_response
-from wikidisputes_coding.runner import read_jsonl_table
+from wikidisputes_coding.tables import CODING_RESULTS_JSONL, LLM_REQUESTS_JSONL, read_jsonl_table
 
 
 @dataclass(frozen=True)
@@ -19,9 +19,10 @@ class AdjudicationQueue:
 def build_adjudication_queue(run_dir: Path) -> AdjudicationQueue:
     rows: list[dict[str, Any]] = []
     rows.extend(_parse_failures(run_dir))
-    result_rows = read_jsonl_table(run_dir / "coding_results_long.parquet")
-    request_rows = read_jsonl_table(run_dir / "llm_requests.parquet")
-    rows.extend(_result_quality_flags(result_rows))
+    result_rows = read_jsonl_table(run_dir / CODING_RESULTS_JSONL)
+    request_rows = read_jsonl_table(run_dir / LLM_REQUESTS_JSONL)
+    context_by_unit = _context_by_unit(request_rows)
+    rows.extend(_result_quality_flags(result_rows, context_by_unit))
     rows.extend(_prompt_instability_flags(request_rows))
     rows.extend(_model_disagreement_flags(result_rows))
     rows.extend(_sequence_position_flags(result_rows))
@@ -44,18 +45,21 @@ def _parse_failures(run_dir: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def _result_quality_flags(result_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _result_quality_flags(
+    result_rows: list[dict[str, Any]], context_by_unit: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for row in result_rows:
         unit_id = str(row.get("unit_id", ""))
         task = str(row.get("task", ""))
+        context = context_by_unit.get(unit_id, {})
         confidence = float(row.get("confidence") or 0)
         if confidence < 0.5:
-            rows.append(_queue_row(unit_id, task, "low_confidence", "confidence below 0.5", confidence))
+            rows.append(_queue_row(unit_id, task, "low_confidence", "confidence below 0.5", confidence, row, context))
         if row.get("value") is True and row.get("label") and not row.get("evidence_span"):
-            rows.append(_queue_row(unit_id, task, "missing_evidence_span", "positive label has no evidence span", confidence))
+            rows.append(_queue_row(unit_id, task, "missing_evidence_span", "positive label has no evidence span", confidence, row, context))
         if row.get("unclear") is True:
-            rows.append(_queue_row(unit_id, task, "unclear_true", "model marked unclear=true", confidence))
+            rows.append(_queue_row(unit_id, task, "unclear_true", "model marked unclear=true", confidence, row, context))
     return rows
 
 
@@ -107,14 +111,36 @@ def _is_important_sequence_position(unit_id: str) -> bool:
     return unit_id.endswith("_u001") or unit_id.endswith("u001") or unit_id.endswith("_001")
 
 
-def _queue_row(unit_id: str, task: str, reason: str, detail: str, confidence: float) -> dict[str, Any]:
+def _queue_row(
+    unit_id: str,
+    task: str,
+    reason: str,
+    detail: str,
+    confidence: float,
+    result_row: dict[str, Any] | None = None,
+    context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    result_row = result_row or {}
+    context = context or {}
     return {
         "unit_id": unit_id,
+        "dispute_id": result_row.get("dispute_id") or context.get("dispute_id", ""),
+        "utterance_index": result_row.get("utterance_index") or context.get("utterance_index", ""),
         "task": task,
         "reason": reason,
         "detail": detail,
+        "predicted_labels": result_row.get("label", ""),
         "confidence": confidence,
+        "evidence_span": result_row.get("evidence_span", ""),
+        "target_utterance": context.get("target_utterance", ""),
+        "prior_context": context.get("prior_context", ""),
+        "run_id": result_row.get("run_id") or context.get("run_id", ""),
+        "codebook_version": result_row.get("codebook_version") or context.get("codebook_version", ""),
     }
+
+
+def _context_by_unit(request_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {str(row.get("unit_id", "")): row for row in request_rows if row.get("unit_id")}
 
 
 def _dedupe(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

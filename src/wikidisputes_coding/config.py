@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 
 SECRET_KEY_FRAGMENTS = (
     "api_key",
@@ -27,46 +29,20 @@ class ConfigValidationResult:
 
 
 def load_yaml_like(path: Path) -> dict[str, Any]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    root: dict[str, Any] = {}
-    stack: list[tuple[int, Any]] = [(-1, root)]
+    """Compatibility wrapper around safe YAML parsing."""
+    return load_config(path)
 
-    for raw_line in lines:
-        line = raw_line.split("#", 1)[0].rstrip()
-        if not line.strip():
-            continue
 
-        indent = len(line) - len(line.lstrip(" "))
-        stripped = line.strip()
-
-        while stack and indent <= stack[-1][0]:
-            stack.pop()
-        parent = stack[-1][1]
-
-        if stripped.startswith("- "):
-            if not isinstance(parent, list):
-                raise ValueError(f"list item without list parent: {raw_line}")
-            parent.append(_parse_scalar(stripped[2:]))
-            continue
-
-        if ":" not in stripped:
-            raise ValueError(f"unsupported config line: {raw_line}")
-
-        key, raw_value = stripped.split(":", 1)
-        key = key.strip()
-        raw_value = raw_value.strip()
-
-        if raw_value:
-            value = _parse_scalar(raw_value)
-            _assign(parent, key, value)
-            continue
-
-        next_container: list[Any] | dict[str, Any]
-        next_container = _next_container(lines, raw_line)
-        _assign(parent, key, next_container)
-        stack.append((indent, next_container))
-
-    return root
+def load_config(path: Path) -> dict[str, Any]:
+    try:
+        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ValueError(str(exc)) from exc
+    if payload is None:
+        return {}
+    if not isinstance(payload, dict):
+        raise ValueError("config root must be a mapping")
+    return payload
 
 
 def validate_config(config_path: Path, repo_root: Path | None = None) -> ConfigValidationResult:
@@ -78,7 +54,7 @@ def validate_config(config_path: Path, repo_root: Path | None = None) -> ConfigV
         return result
 
     try:
-        config = load_yaml_like(config_path)
+        config = load_config(config_path)
     except ValueError as exc:
         result.errors.append(f"could not parse config: {exc}")
         return result
@@ -104,51 +80,6 @@ def format_validation_result(result: ConfigValidationResult) -> str:
     return "\n".join(lines)
 
 
-def _assign(parent: Any, key: str, value: Any) -> None:
-    if not isinstance(parent, dict):
-        raise ValueError(f"cannot assign key {key!r} under list parent")
-    parent[key] = value
-
-
-def _next_container(lines: list[str], current_raw_line: str) -> list[Any] | dict[str, Any]:
-    current_index = lines.index(current_raw_line)
-    current_indent = len(current_raw_line) - len(current_raw_line.lstrip(" "))
-    for next_raw in lines[current_index + 1 :]:
-        next_line = next_raw.split("#", 1)[0].rstrip()
-        if not next_line.strip():
-            continue
-        next_indent = len(next_line) - len(next_line.lstrip(" "))
-        if next_indent <= current_indent:
-            return {}
-        return [] if next_line.strip().startswith("- ") else {}
-    return {}
-
-
-def _parse_scalar(value: str) -> Any:
-    value = value.strip()
-    if value == "[]":
-        return []
-    if value.startswith("[") and value.endswith("]"):
-        inner = value[1:-1].strip()
-        if not inner:
-            return []
-        return [_parse_scalar(part.strip()) for part in inner.split(",")]
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
-        return value[1:-1]
-    if value.lower() == "true":
-        return True
-    if value.lower() == "false":
-        return False
-    if value.lower() in {"null", "none"}:
-        return None
-    try:
-        if "." in value:
-            return float(value)
-        return int(value)
-    except ValueError:
-        return value
-
-
 def _resolve(path_value: str | Path, repo_root: Path) -> Path:
     path = Path(path_value)
     return path if path.is_absolute() else repo_root / path
@@ -165,6 +96,15 @@ def _validate_no_secret_values(value: Any, result: ConfigValidationResult, prefi
     elif isinstance(value, list):
         for index, nested in enumerate(value):
             _validate_no_secret_values(nested, result, f"{prefix}[{index}]")
+    elif isinstance(value, str):
+        stripped = value.strip()
+        lower = stripped.lower()
+        if (
+            stripped.startswith(("sk-", "sk_"))
+            or lower.startswith("bearer ")
+            or "api_key=" in lower
+        ):
+            result.errors.append(f"secret-like literal value is not allowed in config: {prefix}")
 
 
 def _validate_write_policy(config: dict[str, Any], result: ConfigValidationResult) -> None:

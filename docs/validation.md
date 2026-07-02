@@ -1,8 +1,8 @@
 # Validation
 
-Validation compares a run directory's `coding_results_long.parquet` artifact against a long-format gold label CSV.
+Validation compares a run directory's `coding_results_long.jsonl` artifact against a long-format gold label CSV.
 
-The current runner writes deterministic JSONL fallback tables using the requested `.parquet` filenames until a parquet dependency is explicitly added. Validation reads those local artifacts directly.
+The canonical run table format is JSONL with `.jsonl` filenames. Validation reads canonical JSONL artifacts and keeps backward-compatible reads for older `.parquet`-named JSONL runs.
 
 ```sh
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv
