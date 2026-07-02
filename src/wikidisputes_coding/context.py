@@ -19,6 +19,7 @@ class ContextOptions:
     include_edit_summaries: bool = False
     include_speaker_metadata: bool = False
     max_context_chars: int | None = None
+    truncation_policy: str = "tail"
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,25 @@ def build_contexts(
     return contexts
 
 
+def context_options_from_config(config: dict[str, Any]) -> ContextOptions:
+    settings = config.get("context") or config.get("context_options") or {}
+    if not isinstance(settings, dict):
+        settings = {}
+    include_previous = bool(settings.get("include_previous_utterances", True))
+    previous_n = int(settings.get("previous_n", 3)) if include_previous else 0
+    max_context_chars = settings.get("max_context_chars")
+    if max_context_chars in {"", None} and settings.get("max_context_tokens") not in {"", None}:
+        max_context_chars = int(settings["max_context_tokens"]) * 4
+    return ContextOptions(
+        previous_n=max(previous_n, 0),
+        include_dispute_opening=bool(settings.get("include_dispute_opening", False)),
+        include_edit_summaries=bool(settings.get("include_edit_summaries", False)),
+        include_speaker_metadata=bool(settings.get("include_speaker_metadata", False)),
+        max_context_chars=None if max_context_chars in {"", None} else int(max_context_chars),
+        truncation_policy=str(settings.get("truncation_policy") or "tail"),
+    )
+
+
 def build_context_for_target(
     dispute_units: Iterable[dict[str, Any]],
     target_unit_id: str,
@@ -81,7 +101,9 @@ def build_context_for_target(
     target = units[target_position]
     selected = _select_context_units(units, target_position, options)
     rendered = _render_context(selected, target["unit_id"], options)
-    rendered, truncated = _truncate_context(rendered, options.max_context_chars)
+    rendered, truncated = _truncate_context(
+        rendered, options.max_context_chars, options.truncation_policy
+    )
 
     context_unit_ids = tuple(row["unit_id"] for row in selected)
     return UtteranceContext(
@@ -114,7 +136,7 @@ def _select_context_units(
     if not options.include_edit_summaries:
         prior_units = [row for row in prior_units if row["is_edit_summary"].lower() != "true"]
 
-    selected = prior_units[-max(options.previous_n, 0) :]
+    selected = [] if options.previous_n <= 0 else prior_units[-options.previous_n :]
     if options.include_dispute_opening and units:
         opening = units[0]
         if opening["unit_id"] != target["unit_id"] and opening not in selected:
@@ -168,12 +190,16 @@ def _render_utterance(
     return f"{prefix}{detail_text}\n{row['utterance_text']}"
 
 
-def _truncate_context(text: str, max_context_chars: int | None) -> tuple[str, bool]:
+def _truncate_context(
+    text: str, max_context_chars: int | None, truncation_policy: str = "tail"
+) -> tuple[str, bool]:
     if max_context_chars is None or len(text) <= max_context_chars:
         return text, False
     marker = "\n[TRUNCATED]\n"
     if max_context_chars <= len(marker):
         return marker[:max_context_chars], True
+    if truncation_policy == "head":
+        return marker + text[-(max_context_chars - len(marker)) :].lstrip(), True
     return text[: max_context_chars - len(marker)].rstrip() + marker, True
 
 

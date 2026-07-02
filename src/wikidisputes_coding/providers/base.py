@@ -11,6 +11,14 @@ class ProviderRequest:
     unit_id: str
     prompt: str
     prompt_hash: str
+    input_hash: str = ""
+    context_hash: str = ""
+    codebook_hash: str = ""
+    schema_hash: str = ""
+    model_profile: str = ""
+    model_alias: str = ""
+    temperature: float = 0.0
+    max_output_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -21,6 +29,7 @@ class ProviderResponse:
     prompt_hash: str
     response_text: str
     response_hash: str
+    cache_key: str = ""
     cached: bool = False
 
 

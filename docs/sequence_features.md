@@ -8,10 +8,10 @@ wikicode build-features --run-dir outputs/coding_runs/RUN_ID
 
 Outputs:
 
-- `utterance_sequence_features.parquet`
-- `dispute_sequence_features.parquet`
+- `utterance_sequence_features.jsonl`
+- `dispute_sequence_features.jsonl`
 
-The current runner stores JSONL fallback tables with `.parquet` filenames until a parquet dependency is explicitly added. Sequence feature outputs follow the same local format.
+The canonical local table format is JSONL with `.jsonl` filenames. Feature builders may also write CSV mirrors for human inspection. Older `.parquet`-named JSONL runs are read only for backward compatibility.
 
 ## Utterance Features
 

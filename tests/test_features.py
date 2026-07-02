@@ -10,7 +10,7 @@ from wikidisputes_coding.runner import read_jsonl_table
 def test_sequence_features_build_utterance_and_dispute_rows(tmp_path):
     run_dir = tmp_path / "run"
     _write_jsonl(
-        run_dir / "llm_requests.parquet",
+        run_dir / "llm_requests.jsonl",
         [
             {"unit_id": "u1", "dispute_id": "d1", "utterance_index": "0", "task": "knowledge_staking"},
             {"unit_id": "u2", "dispute_id": "d1", "utterance_index": "1", "task": "knowledge_staking"},
@@ -19,7 +19,7 @@ def test_sequence_features_build_utterance_and_dispute_rows(tmp_path):
         ],
     )
     _write_jsonl(
-        run_dir / "coding_results_long.parquet",
+        run_dir / "coding_results_long.jsonl",
         [
             {
                 "unit_id": "u1",
@@ -88,14 +88,14 @@ def test_sequence_features_build_utterance_and_dispute_rows(tmp_path):
 def test_sequence_features_fallback_to_unit_id_order(tmp_path):
     run_dir = tmp_path / "run"
     _write_jsonl(
-        run_dir / "llm_requests.parquet",
+        run_dir / "llm_requests.jsonl",
         [
             {"unit_id": "syn_d1_u002", "dispute_id": "d1", "task": "knowledge_integration"},
             {"unit_id": "syn_d1_u001", "dispute_id": "d1", "task": "knowledge_staking"},
         ],
     )
     _write_jsonl(
-        run_dir / "coding_results_long.parquet",
+        run_dir / "coding_results_long.jsonl",
         [
             {
                 "unit_id": "syn_d1_u001",
@@ -119,6 +119,36 @@ def test_sequence_features_fallback_to_unit_id_order(tmp_path):
 
     assert [row["unit_id"] for row in rows] == ["syn_d1_u001", "syn_d1_u002"]
     assert rows[1]["is_first_integration_after_staking"] is True
+
+
+def test_sequence_features_allow_cooccurring_staking_and_integration(tmp_path):
+    run_dir = tmp_path / "run"
+    _write_jsonl(
+        run_dir / "llm_requests.jsonl",
+        [
+            {"unit_id": "u1", "dispute_id": "d1", "utterance_index": "1", "task": "knowledge_staking"},
+            {"unit_id": "u2", "dispute_id": "d1", "utterance_index": "2", "task": "knowledge_integration"},
+        ],
+    )
+    _write_jsonl(
+        run_dir / "coding_results_long.jsonl",
+        [
+            {"unit_id": "u1", "task": "knowledge_staking", "label": "staking", "subdimension": "staking_evidence", "value": True},
+            {"unit_id": "u1", "task": "knowledge_integration", "label": "integration", "subdimension": "integration_compromise", "value": True},
+            {"unit_id": "u2", "task": "knowledge_integration", "label": "integration", "subdimension": "integration_compromise", "value": True},
+        ],
+    )
+
+    artifacts = build_sequence_features(run_dir)
+    utterance_rows = read_jsonl_table(artifacts.utterance_features_path)
+    dispute = read_jsonl_table(artifacts.dispute_features_path)[0]
+
+    assert utterance_rows[0]["prior_staking_count"] == 0
+    assert utterance_rows[0]["is_first_integration_after_staking"] is False
+    assert utterance_rows[1]["prior_staking_count"] == 1
+    assert dispute["staking_count"] == 1
+    assert dispute["integration_count"] == 2
+    assert dispute["staking_before_integration"] is False
 
 
 def _write_jsonl(path: Path, rows: list[dict[str, object]]) -> None:

@@ -6,7 +6,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from wikidisputes_coding.runner import read_jsonl_table
+from wikidisputes_coding.tables import (
+    CODING_RESULTS_JSONL,
+    DISPUTE_FEATURES_JSONL,
+    LLM_REQUESTS_JSONL,
+    UTTERANCE_FEATURES_JSONL,
+    read_jsonl_table,
+    write_csv_mirror,
+    write_jsonl_table,
+)
 
 
 STAKING_TASK = "knowledge_staking"
@@ -34,8 +42,8 @@ class FeatureArtifacts:
 
 
 def build_sequence_features(run_dir: Path) -> FeatureArtifacts:
-    requests = read_jsonl_table(run_dir / "llm_requests.parquet")
-    results = read_jsonl_table(run_dir / "coding_results_long.parquet")
+    requests = read_jsonl_table(run_dir / LLM_REQUESTS_JSONL)
+    results = read_jsonl_table(run_dir / CODING_RESULTS_JSONL)
     unit_meta = _unit_metadata(requests)
     labels = _label_index(results)
 
@@ -46,10 +54,12 @@ def build_sequence_features(run_dir: Path) -> FeatureArtifacts:
         utterance_rows.extend(_utterance_features(units, labels))
         dispute_rows.append(_dispute_features(dispute_id, units, labels))
 
-    utterance_path = run_dir / "utterance_sequence_features.parquet"
-    dispute_path = run_dir / "dispute_sequence_features.parquet"
-    _write_jsonl_table(utterance_path, utterance_rows)
-    _write_jsonl_table(dispute_path, dispute_rows)
+    utterance_path = run_dir / UTTERANCE_FEATURES_JSONL
+    dispute_path = run_dir / DISPUTE_FEATURES_JSONL
+    write_jsonl_table(utterance_path, utterance_rows)
+    write_jsonl_table(dispute_path, dispute_rows)
+    write_csv_mirror(utterance_path, utterance_rows)
+    write_csv_mirror(dispute_path, dispute_rows)
     return FeatureArtifacts(
         run_dir=run_dir,
         utterance_features_path=utterance_path,
@@ -221,7 +231,4 @@ def _parse_index(value: Any, unit_id: str) -> int:
 
 
 def _write_jsonl_table(path: Path, rows: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, sort_keys=True) + "\n")
+    write_jsonl_table(path, rows)

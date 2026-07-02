@@ -6,12 +6,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from wikidisputes_coding.audit import codebook_manifest_metadata, sha256_file
 from wikidisputes_coding.config import load_yaml_like, validate_config
-from wikidisputes_coding.context import ContextOptions, build_contexts
+from wikidisputes_coding.context import context_options_from_config, build_contexts
 from wikidisputes_coding.manifest import build_run_id, write_manifest
 from wikidisputes_coding.prompts import load_prompt_assets, render_prompt
 from wikidisputes_coding.providers.base import ProviderRequest
-from wikidisputes_coding.runner import _request_row, _resolve, _write_jsonl_table
+from wikidisputes_coding.runner import _common_metadata, _request_row, _resolve
+from wikidisputes_coding.tables import LLM_REQUESTS_JSONL, write_csv_mirror, write_jsonl_table
 
 
 DEFAULT_BATCH_OUTPUT_ROOT = Path("outputs/batch_runs")
@@ -57,8 +59,15 @@ def prepare_batch(
     model_alias = str(model_profile.get("model") or model_profile_name)
     provider_alias = str(model_profile.get("provider") or "batch_offline")
 
-    contexts = {context.unit_id: context for context in build_contexts(units, ContextOptions(previous_n=3))}
+    context_options = context_options_from_config(config)
+    contexts = {context.unit_id: context for context in build_contexts(units, context_options)}
     prompt_assets = load_prompt_assets(task=task, config=config, repo_root=repo_root)
+    codebook_meta = codebook_manifest_metadata(
+        _resolve(config["codebook"]["manifest_path"], repo_root), repo_root
+    )
+    schema_hash = sha256_file(_resolve(config["schemas"][task], repo_root))
+    temperature = float(model_profile.get("temperature", 0))
+    max_output_tokens = int(model_profile.get("max_output_tokens", 0))
 
     request_rows: list[dict[str, Any]] = []
     batch_rows: list[dict[str, Any]] = []
@@ -72,8 +81,30 @@ def prepare_batch(
             unit_id=unit["unit_id"],
             prompt=rendered.full_text,
             prompt_hash=rendered.prompt_hash,
+            input_hash=context.input_hash,
+            context_hash=context.context_hash,
+            codebook_hash=str(codebook_meta["codebook_hash"]),
+            schema_hash=schema_hash,
+            model_profile=model_profile_name,
+            model_alias=model_alias,
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
         )
-        request_row = _request_row(unit, context, task, rendered, request)
+        common = _common_metadata(
+            run_id=run_id,
+            task=task,
+            context=context,
+            rendered=rendered,
+            request=request,
+            codebook_meta=codebook_meta,
+            schema_hash=schema_hash,
+            model_profile_name=model_profile_name,
+            provider_alias=provider_alias,
+            model_alias=model_alias,
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
+        )
+        request_row = _request_row(unit, context, task, rendered, request, common, "")
         request_row.update(
             {
                 "custom_id": custom_id,
@@ -94,12 +125,15 @@ def prepare_batch(
                         {"role": "user", "content": rendered.user_text},
                     ],
                     "temperature": float(model_profile.get("temperature", 0)),
+                    "max_tokens": max_output_tokens or None,
                     "response_format": {"type": "json_object"},
                     "metadata": {
                         "run_id": run_id,
                         "unit_id": unit["unit_id"],
                         "task": task,
                         "prompt_hash": rendered.prompt_hash,
+                        "codebook_hash": codebook_meta["codebook_hash"],
+                        "schema_hash": schema_hash,
                         "model_profile": model_profile_name,
                         "model_alias": model_alias,
                     },
@@ -109,8 +143,9 @@ def prepare_batch(
 
     requests_jsonl_path = batch_dir / f"{task}_requests.jsonl"
     _write_jsonl_rows(requests_jsonl_path, batch_rows)
-    llm_requests_path = batch_dir / "llm_requests.parquet"
-    _write_jsonl_table(llm_requests_path, request_rows)
+    llm_requests_path = batch_dir / LLM_REQUESTS_JSONL
+    write_jsonl_table(llm_requests_path, request_rows)
+    write_csv_mirror(llm_requests_path, request_rows)
 
     manifest = {
         "run_id": run_id,
@@ -124,9 +159,18 @@ def prepare_batch(
         "batch_dir": str(batch_dir),
         "api_enabled": False,
         "network_required": False,
+        "no_api": True,
         "submitted": False,
         "model_profile": model_profile_name,
         "model_alias": model_alias,
+        "raw_model_name": model_alias,
+        "temperature": temperature,
+        "max_output_tokens": max_output_tokens,
+        "codebook_version": codebook_meta["codebook_version"],
+        "codebook_hash": codebook_meta["codebook_hash"],
+        "schema_version": str(config.get("schema_version") or config.get("version") or ""),
+        "schema_hash": schema_hash,
+        "context_options": context_options.__dict__,
         "artifacts": {
             "requests_jsonl": str(requests_jsonl_path),
             "llm_requests": str(llm_requests_path),

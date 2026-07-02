@@ -17,3 +17,13 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run tests
         run: pytest -q
+      - name: Validate default config
+        run: wikicode validate-config --config configs/coding.default.yaml
+      - name: No-API smoke workflow
+        run: bash scripts/smoke_no_api.sh
+      - name: Guarded pilot refuses without confirmation
+        run: |
+          if bash scripts/run_pilot_guarded.sh; then
+            echo "pilot guard unexpectedly allowed execution"
+            exit 1
+          fi

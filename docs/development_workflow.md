@@ -72,7 +72,7 @@ Generated outputs belong only in ignored repo-local paths:
 - `.cache/`
 - `tmp/`
 
-The current runner and feature builder use deterministic JSONL fallback tables with `.parquet` filenames until a parquet writer is explicitly added.
+The canonical local table format is JSONL with `.jsonl` filenames, plus CSV mirrors where useful for inspection. Do not introduce `.parquet` filenames unless true parquet writing is implemented and tested.
 
 ## Never Commit
 

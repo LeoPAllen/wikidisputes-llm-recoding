@@ -1,0 +1,8 @@
+# Optional offline pricing reference for `wikicode estimate-cost`.
+# Values are examples only and are not used unless copied into a run config's
+# model_profiles entries.
+profiles:
+  example_openai_compatible:
+    input_cost_per_1m_tokens_usd: 1.25
+    output_cost_per_1m_tokens_usd: 10.00
+    batch_discount_multiplier: 0.5

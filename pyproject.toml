@@ -12,7 +12,8 @@ authors = [
   { name = "WikiDisputes recoding contributors" }
 ]
 dependencies = [
-  "pydantic>=2,<3"
+  "pydantic>=2,<3",
+  "PyYAML>=6,<7"
 ]
 
 [project.optional-dependencies]

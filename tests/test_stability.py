@@ -23,7 +23,7 @@ def test_stability_report_flags_label_and_subdimension_changes(tmp_path):
 
 def _write_run(run_dir: Path, *, label: str, subdimension: str, prompt_hash: str) -> None:
     _write_jsonl(
-        run_dir / "coding_results_long.parquet",
+        run_dir / "coding_results_long.jsonl",
         [
             {
                 "unit_id": "u1",
@@ -35,7 +35,7 @@ def _write_run(run_dir: Path, *, label: str, subdimension: str, prompt_hash: str
         ],
     )
     _write_jsonl(
-        run_dir / "llm_requests.parquet",
+        run_dir / "llm_requests.jsonl",
         [{"unit_id": "u1", "task": "knowledge_staking", "prompt_hash": prompt_hash}],
     )
 

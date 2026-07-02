@@ -9,7 +9,7 @@ from wikidisputes_coding.adjudication import build_adjudication_queue
 def test_adjudication_queue_flags_review_reasons(tmp_path):
     run_dir = tmp_path / "run"
     _write_jsonl(
-        run_dir / "coding_results_long.parquet",
+        run_dir / "coding_results_long.jsonl",
         [
             {
                 "unit_id": "syn_d1_u001",
@@ -50,7 +50,7 @@ def test_adjudication_queue_flags_review_reasons(tmp_path):
         ],
     )
     _write_jsonl(
-        run_dir / "llm_requests.parquet",
+        run_dir / "llm_requests.jsonl",
         [
             {"unit_id": "u4", "task": "knowledge_staking", "prompt_hash": "a"},
             {"unit_id": "u4", "task": "knowledge_staking", "prompt_hash": "b"},

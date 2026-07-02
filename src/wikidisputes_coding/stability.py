@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from wikidisputes_coding.runner import read_jsonl_table
+from wikidisputes_coding.tables import CODING_RESULTS_JSONL, LLM_REQUESTS_JSONL, read_jsonl_table
 
 
 @dataclass(frozen=True)
@@ -58,7 +58,7 @@ def build_stability_report(run_dirs: list[Path]) -> StabilityReport:
 
 
 def _result_map(run_dir: Path) -> dict[tuple[str, str], set[str]]:
-    rows = read_jsonl_table(run_dir / "coding_results_long.parquet")
+    rows = read_jsonl_table(run_dir / CODING_RESULTS_JSONL)
     mapping: dict[tuple[str, str], set[str]] = {}
     for row in rows:
         key = (str(row.get("unit_id", "")), str(row.get("task", "")))
@@ -69,7 +69,7 @@ def _result_map(run_dir: Path) -> dict[tuple[str, str], set[str]]:
 
 
 def _request_map(run_dir: Path) -> dict[tuple[str, str], str]:
-    rows = read_jsonl_table(run_dir / "llm_requests.parquet")
+    rows = read_jsonl_table(run_dir / LLM_REQUESTS_JSONL)
     return {
         (str(row.get("unit_id", "")), str(row.get("task", ""))): str(row.get("prompt_hash", ""))
         for row in rows
@@ -77,7 +77,7 @@ def _request_map(run_dir: Path) -> dict[tuple[str, str], str]:
 
 
 def _subdims_for_key(run_dir: Path, key: tuple[str, str]) -> set[str]:
-    rows = read_jsonl_table(run_dir / "coding_results_long.parquet")
+    rows = read_jsonl_table(run_dir / CODING_RESULTS_JSONL)
     return {
         str(row.get("subdimension", ""))
         for row in rows

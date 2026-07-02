@@ -49,3 +49,5 @@ API credentials must come from environment variables. Do not put keys, tokens, a
 ## Current Guardrail
 
 These adapters are not wired into the default runner. `configs/coding.default.yaml` and `wikicode run --provider mock` remain deterministic, local, and no-API.
+
+Dry-run provider previews are request-rendering diagnostics only. They are not parsed as coding results by the default runner or batch parser. Any future live path must require an explicit enable env var, credential env var, non-dry-run config, cost cap, cache/raw logging, run manifest, and CLI confirmation.

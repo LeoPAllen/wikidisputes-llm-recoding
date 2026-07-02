@@ -53,6 +53,8 @@ Manual equivalent:
 ```sh
 wikicode validate-config --config configs/coding.default.yaml
 wikicode prepare-units --config configs/coding.default.yaml
+wikicode codebook-hash --manifest codebooks/manifest.yaml
+wikicode estimate-cost --config configs/coding.default.yaml
 wikicode run --config configs/coding.default.yaml --provider mock
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv
 wikicode build-adjudication-queue --run-dir outputs/coding_runs/RUN_ID
@@ -78,7 +80,7 @@ All theory and bridge labels are governed by versioned codebooks. Output rows th
 
 ## Validation Workflow
 
-Validation compares `coding_results_long.parquet` against long-format gold labels:
+Validation compares `coding_results_long.jsonl` against long-format gold labels:
 
 ```sh
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv

@@ -9,7 +9,15 @@ from typing import Any
 from wikidisputes_coding.batch import parse_custom_id
 from wikidisputes_coding.parser import parse_provider_response
 from wikidisputes_coding.providers.base import ProviderResponse
-from wikidisputes_coding.runner import _response_row, _result_rows, _write_jsonl_table, read_jsonl_table
+from wikidisputes_coding.runner import _response_row, _result_rows
+from wikidisputes_coding.tables import (
+    CODING_RESULTS_JSONL,
+    LLM_REQUESTS_JSONL,
+    LLM_RESPONSES_JSONL,
+    read_jsonl_table,
+    write_csv_mirror,
+    write_jsonl_table,
+)
 
 
 @dataclass(frozen=True)
@@ -32,7 +40,7 @@ def parse_batch_results(
     results_jsonl: Path,
 ) -> BatchResultArtifacts:
     manifest = json.loads((batch_dir / "batch_manifest.json").read_text(encoding="utf-8"))
-    request_rows = read_jsonl_table(batch_dir / "llm_requests.parquet")
+    request_rows = read_jsonl_table(batch_dir / LLM_REQUESTS_JSONL)
     request_by_custom_id = {str(row["custom_id"]): row for row in request_rows}
     run_id = str(manifest["run_id"])
 
@@ -77,7 +85,29 @@ def parse_batch_results(
             response_hash=_sha256(response_text),
             cached=False,
         )
-        response_row = _response_row(response, raw_path)
+        common = {
+            key: request_row.get(key, "")
+            for key in (
+                "run_id",
+                "codebook_version",
+                "codebook_hash",
+                "prompt_version",
+                "prompt_hash",
+                "static_prefix_hash",
+                "schema_version",
+                "schema_hash",
+                "model_profile",
+                "provider",
+                "provider_alias",
+                "model_alias",
+                "raw_model_name",
+                "temperature",
+                "max_output_tokens",
+                "input_hash",
+                "context_hash",
+            )
+        }
+        response_row = _response_row(response, raw_path, common)
         response_row.update(
             {
                 "custom_id": custom_id,
@@ -86,13 +116,15 @@ def parse_batch_results(
             }
         )
         response_rows.append(response_row)
-        result_rows.extend(_result_rows(parsed, response))
+        result_rows.extend(_result_rows(parsed, response, common))
 
-    coding_results_path = batch_dir / "coding_results_long.parquet"
-    llm_requests_path = batch_dir / "llm_requests.parquet"
-    llm_responses_path = batch_dir / "llm_responses.parquet"
-    _write_jsonl_table(coding_results_path, result_rows)
-    _write_jsonl_table(llm_responses_path, response_rows)
+    coding_results_path = batch_dir / CODING_RESULTS_JSONL
+    llm_requests_path = batch_dir / LLM_REQUESTS_JSONL
+    llm_responses_path = batch_dir / LLM_RESPONSES_JSONL
+    write_jsonl_table(coding_results_path, result_rows)
+    write_jsonl_table(llm_responses_path, response_rows)
+    write_csv_mirror(coding_results_path, result_rows)
+    write_csv_mirror(llm_responses_path, response_rows)
     _write_adjudication_queue(batch_dir / "adjudication_queue.jsonl", failure_rows)
 
     parsed_manifest = {

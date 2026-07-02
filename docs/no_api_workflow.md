@@ -18,8 +18,9 @@ The script runs one deterministic end-to-end pass with synthetic fixtures only. 
 6. Validate predictions against `tests/fixtures/synthetic_gold.csv`.
 7. Build an adjudication queue.
 8. Build utterance and dispute sequence features.
-9. Prepare an offline batch request file for `knowledge_staking` to produce `cost_estimate.json`.
-10. Print all important output paths.
+9. Run `wikicode estimate-cost` for an offline token/cost estimate.
+10. Prepare an offline batch request file for `knowledge_staking`.
+11. Print all important output paths.
 
 ## Prerequisites
 
@@ -55,6 +56,7 @@ The smoke script prints the concrete paths for the run manifest, coding tables, 
 ## Guardrails
 
 - The coding step uses `wikicode run --provider mock`.
-- The cost estimate uses `wikicode prepare-batch`, which writes request files only and records `submitted=false`.
+- The cost estimate uses `wikicode estimate-cost`, which renders prompts locally and performs no network calls.
+- Batch preparation uses `wikicode prepare-batch`, which writes request files only and records `submitted=false`.
 - Live provider flags are set to disabled values inside the script.
 - API keys and provider credentials are neither required nor read by this workflow.
