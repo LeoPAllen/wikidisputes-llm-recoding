@@ -19,7 +19,7 @@ Use this checklist before changing measurement definitions, running costly workf
 - Confirm tiny-real smoke workflow passes or skips with a clear local-path message.
 - Use a tiny sample and one task unless explicitly reviewed.
 - Run `wikicode estimate-cost` first, then `wikicode prepare-batch` and inspect request JSONL.
-- Confirm the cost estimate is below `cost_controls.max_estimated_cost_usd`.
+- Confirm the cost estimate is below `cost_controls.max_estimated_cost_eur`.
 - Confirm provider, model profile, model alias, pricing assumptions, and max output tokens.
 - Confirm required env vars are set locally and no secrets are in tracked files.
 - Confirm cache, raw response logging, and run manifest are enabled.

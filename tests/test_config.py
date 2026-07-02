@@ -153,6 +153,51 @@ def test_config_rejects_writes_outside_repo(tmp_path):
     assert "write_policy.allow_writes_outside_repo must be false" in result.errors
 
 
+def test_config_warns_on_deprecated_usd_cost_cap(tmp_path):
+    config_path = tmp_path / "usd_alias.yaml"
+    default_text = (REPO_ROOT / "configs/coding.default.yaml").read_text(encoding="utf-8")
+    config_path.write_text(
+        default_text.replace("max_estimated_cost_eur: 0", "max_estimated_cost_usd: 0"),
+        encoding="utf-8",
+    )
+
+    result = validate_config(config_path, repo_root=REPO_ROOT)
+
+    assert result.ok
+    assert any("max_estimated_cost_usd is deprecated" in warning for warning in result.warnings)
+
+
+def test_config_strict_codebook_hash_check_fails_on_mismatch(tmp_path):
+    config_path = tmp_path / "strict_hash.yaml"
+    default_text = (REPO_ROOT / "configs/coding.default.yaml").read_text(encoding="utf-8")
+    manifest_path = tmp_path / "manifest.yaml"
+    codebook_path = tmp_path / "codebook.md"
+    codebook_path.write_text("changed\n", encoding="utf-8")
+    manifest_path.write_text(
+        f"""
+current_version: test
+current_hash: "not-the-computed-hash"
+hash_scope:
+  - {codebook_path}
+""".strip(),
+        encoding="utf-8",
+    )
+    config_text = default_text.replace(
+        "  manifest_path: codebooks/manifest.yaml",
+        f"  manifest_path: {manifest_path}\n  strict_hash_check: true",
+    ).replace(
+        "    - codebooks/v0.1.0/knowledge_staking.md",
+        f"    - {codebook_path}",
+        1,
+    )
+    config_path.write_text(config_text, encoding="utf-8")
+
+    result = validate_config(config_path, repo_root=REPO_ROOT)
+
+    assert not result.ok
+    assert any("computed codebook hash does not match" in error for error in result.errors)
+
+
 def test_tests_do_not_create_paths_local():
     local_paths = REPO_ROOT / "configs/paths.local.yaml"
     before_exists = local_paths.exists()

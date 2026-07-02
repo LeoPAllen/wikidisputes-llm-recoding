@@ -22,6 +22,7 @@ class ValidationReport:
     gold_path: Path
     metrics: dict[str, Any]
     report_path: Path | None = None
+    csv_path: Path | None = None
 
 
 def validate_run(run_dir: Path, gold_path: Path) -> ValidationReport:
@@ -54,7 +55,15 @@ def validate_run(run_dir: Path, gold_path: Path) -> ValidationReport:
     }
     report_path = run_dir / "validation_report.json"
     report_path.write_text(json.dumps(metrics, sort_keys=True, indent=2), encoding="utf-8")
-    return ValidationReport(run_dir=run_dir, gold_path=gold_path, metrics=metrics, report_path=report_path)
+    csv_path = run_dir / "validation_report.csv"
+    _write_metrics_csv(csv_path, per_task, per_label)
+    return ValidationReport(
+        run_dir=run_dir,
+        gold_path=gold_path,
+        metrics=metrics,
+        report_path=report_path,
+        csv_path=csv_path,
+    )
 
 
 def _load_prediction_rows(run_dir: Path) -> list[dict[str, Any]]:
@@ -168,3 +177,35 @@ def _truthy(value: Any) -> bool:
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in {"1", "true", "yes", "y"}
+
+
+def _write_metrics_csv(
+    path: Path, per_task: list[dict[str, Any]], per_label: list[dict[str, Any]]
+) -> None:
+    rows = [
+        {"level": "task", **row}
+        for row in per_task
+    ] + [
+        {"level": "label", **row}
+        for row in per_label
+    ]
+    fieldnames = [
+        "level",
+        "task",
+        "label",
+        "support",
+        "predicted",
+        "true_positive",
+        "false_positive",
+        "false_negative",
+        "true_negative",
+        "precision",
+        "recall",
+        "f1",
+        "accuracy",
+        "cohen_kappa",
+    ]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)

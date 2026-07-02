@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import csv
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,10 +8,11 @@ from typing import Any
 from wikidisputes_coding.audit import codebook_manifest_metadata, sha256_file
 from wikidisputes_coding.config import load_yaml_like, validate_config
 from wikidisputes_coding.context import context_options_from_config, build_contexts
+from wikidisputes_coding.io_utils import load_csv_rows, resolve_repo_path
 from wikidisputes_coding.manifest import build_run_id, write_manifest
 from wikidisputes_coding.prompts import load_prompt_assets, render_prompt
 from wikidisputes_coding.providers.base import ProviderRequest
-from wikidisputes_coding.runner import _common_metadata, _request_row, _resolve
+from wikidisputes_coding.runner import _common_metadata, _request_row
 from wikidisputes_coding.tables import LLM_REQUESTS_JSONL, write_csv_mirror, write_jsonl_table
 
 
@@ -205,8 +205,11 @@ def parse_custom_id(custom_id: str) -> tuple[str, str, str]:
 
 
 def _load_units(path: Path) -> list[dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        return [{key: value or "" for key, value in row.items()} for row in csv.DictReader(handle)]
+    return load_csv_rows(path)
+
+
+def _resolve(path_value: str | Path, repo_root: Path) -> Path:
+    return resolve_repo_path(path_value, repo_root)
 
 
 def _write_jsonl_rows(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -230,6 +233,6 @@ def _estimate_cost(
         "request_count": len(request_rows),
         "approx_prompt_chars": prompt_chars,
         "approx_prompt_tokens": prompt_tokens,
-        "estimated_cost_usd": None,
+        "estimated_cost_eur": None,
         "cost_basis": "No provider pricing is applied in offline/no-submit mode.",
     }

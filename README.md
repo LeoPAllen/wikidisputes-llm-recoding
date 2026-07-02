@@ -46,7 +46,7 @@ Run the deterministic local smoke workflow:
 bash scripts/smoke_no_api.sh
 ```
 
-It rebuilds synthetic fixtures, validates config, prepares units, runs the mock provider, validates against synthetic gold, builds adjudication and sequence-feature artifacts, prepares an offline batch cost estimate, and prints output paths. It performs no API calls.
+It rebuilds synthetic fixtures, validates config, prepares units, runs the mock provider, validates against synthetic gold, builds adjudication and sequence-feature artifacts, estimates cost offline, prepares a no-submit batch file, and prints output paths. It performs no API calls.
 
 Manual equivalent:
 
@@ -55,6 +55,7 @@ wikicode validate-config --config configs/coding.default.yaml
 wikicode prepare-units --config configs/coding.default.yaml
 wikicode codebook-hash --manifest codebooks/manifest.yaml
 wikicode estimate-cost --config configs/coding.default.yaml
+wikicode estimate-cost --config configs/coding.default.yaml --pricing configs/pricing.example.yaml
 wikicode run --config configs/coding.default.yaml --provider mock
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv
 wikicode build-adjudication-queue --run-dir outputs/coding_runs/RUN_ID
@@ -108,7 +109,7 @@ The guarded pilot script is a preflight checklist, not a live execution path:
 bash scripts/run_pilot_guarded.sh --i-understand-this-will-use-api-credits
 ```
 
-It validates the pilot config, prepares an offline batch estimate, checks cost caps and required env vars, prints provider/model/cost details, and stops before any real API call. Live provider execution remains unwired until explicitly authorized. See [docs/api_pilot_checklist.md](docs/api_pilot_checklist.md).
+It validates the pilot config, runs an offline EUR cost estimate, checks cost caps and required env vars, prints provider/model/cost details, and stops before any real API call. Live provider execution remains unwired until explicitly authorized. See [docs/api_pilot_checklist.md](docs/api_pilot_checklist.md).
 
 ## Common Commands
 
@@ -117,6 +118,9 @@ wikicode --help
 wikicode doctor
 wikicode validate-paths --paths-config configs/paths.local.yaml
 wikicode validate-config --config configs/coding.default.yaml
+wikicode codebook-hash --manifest codebooks/manifest.yaml
+wikicode estimate-cost --config configs/coding.default.yaml
+wikicode estimate-cost --config configs/coding.default.yaml --pricing configs/pricing.example.yaml
 wikicode prepare-units --config configs/coding.default.yaml
 wikicode run --config configs/coding.default.yaml --provider mock
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv
@@ -125,6 +129,8 @@ wikicode build-adjudication-queue --run-dir outputs/coding_runs/RUN_ID
 wikicode build-features --run-dir outputs/coding_runs/RUN_ID
 wikicode prepare-batch --config configs/coding.default.yaml --task knowledge_staking
 wikicode parse-batch-results --batch-dir outputs/batch_runs/RUN_ID --results-jsonl provider_results.jsonl
+bash scripts/smoke_no_api.sh
+bash scripts/run_pilot_guarded.sh
 pytest -q
 ```
 

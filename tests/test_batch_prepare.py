@@ -38,7 +38,7 @@ def test_prepare_batch_writes_no_submit_request_artifacts(tmp_path):
     assert len(batch_rows) == 12
     assert len(request_rows) == 12
     assert cost_estimate["request_count"] == 12
-    assert cost_estimate["estimated_cost_usd"] is None
+    assert cost_estimate["estimated_cost_eur"] is None
 
     first = batch_rows[0]
     assert first["custom_id"].startswith(f"{artifacts.run_id}::")

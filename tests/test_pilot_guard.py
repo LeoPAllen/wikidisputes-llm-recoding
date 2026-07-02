@@ -20,14 +20,14 @@ def test_guarded_pilot_script_has_required_refusals_and_stop_point():
 
     assert "--i-understand-this-will-use-api-credits" in text
     assert "refusing to run without explicit confirmation flag" in text
-    assert "prepare-batch" in text
+    assert "estimate-cost" in text
     assert "estimated cost" in text
     assert "exceeds cap" in text
     assert "required enable flag" in text
     assert "required API credential env var" in text
     assert "provider:" in text
     assert "model_profile:" in text
-    assert "estimated_cost_usd:" in text
+    assert "estimated_cost_eur:" in text
     assert "stopped_before_real_api_call" in text
 
 
@@ -40,7 +40,7 @@ def test_pilot_config_is_tiny_and_guarded():
     assert "enable_flag_env: WIKIDISPUTES_ENABLE_OPENAI_COMPATIBLE" in text
     assert "key_env_var: OPENAI_API_KEY" in text
     assert "max_units: 3" in text
-    assert "max_estimated_cost_usd: 0.01" in text
+    assert "max_estimated_cost_eur: 0.01" in text
     assert "require_cache: true" in text
     assert "require_raw_response_logging: true" in text
     assert "require_manifest: true" in text
@@ -53,6 +53,6 @@ def test_api_pilot_checklist_documents_current_no_call_boundary():
 
     assert "stops before any real API call" in text
     assert "max_units" in text
-    assert "max_estimated_cost_usd" in text
+    assert "max_estimated_cost_eur" in text
     assert "OPENAI_API_KEY" in text
     assert "No credentials in tracked configs" in text
