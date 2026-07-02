@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import csv
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +15,7 @@ from wikidisputes_coding.audit import (
 from wikidisputes_coding.cache import ResponseCache
 from wikidisputes_coding.config import load_yaml_like, validate_config
 from wikidisputes_coding.context import context_options_from_config, build_contexts
+from wikidisputes_coding.io_utils import load_csv_rows, resolve_repo_path
 from wikidisputes_coding.manifest import base_manifest, build_run_id, write_manifest
 from wikidisputes_coding.models import StructuredCodingResult
 from wikidisputes_coding.parser import parse_provider_response
@@ -200,8 +200,7 @@ def run_offline_coding(
     )
 
 def _load_units(path: Path) -> list[dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        return [{key: value or "" for key, value in row.items()} for row in csv.DictReader(handle)]
+    return load_csv_rows(path)
 
 
 def _request_row(
@@ -296,8 +295,7 @@ def _write_jsonl_table(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def _resolve(path_value: str | Path, repo_root: Path) -> Path:
-    path = Path(path_value)
-    return path if path.is_absolute() else repo_root / path
+    return resolve_repo_path(path_value, repo_root)
 
 
 def _cache_path(config: dict[str, Any], repo_root: Path) -> Path:

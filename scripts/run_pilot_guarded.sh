@@ -74,12 +74,6 @@ strip_scalar() {
   printf '%s\n' "$value"
 }
 
-extract_json_number() {
-  local path="$1"
-  local key="$2"
-  awk -F':' -v key="\"$key\"" '$1 ~ key {gsub(/[ ,]/, "", $2); print $2; exit}' "$path"
-}
-
 has_confirmation=0
 for arg in "$@"; do
   if [[ "$arg" == "$CONFIRM_FLAG" ]]; then
@@ -104,10 +98,8 @@ provider="$(strip_scalar "$(profile_value "$profile_name" "provider")")"
 model="$(strip_scalar "$(profile_value "$profile_name" "model")")"
 enable_flag_env="$(strip_scalar "$(profile_value "$profile_name" "enable_flag_env")")"
 key_env_var="$(strip_scalar "$(profile_value "$profile_name" "key_env_var")")"
-input_rate="$(strip_scalar "$(profile_value "$profile_name" "input_cost_per_1m_tokens_usd")")"
-output_rate="$(strip_scalar "$(profile_value "$profile_name" "output_cost_per_1m_tokens_usd")")"
 max_output_tokens="$(strip_scalar "$(profile_value "$profile_name" "max_output_tokens")")"
-cost_cap="$(strip_scalar "$(yaml_value_after_key "max_estimated_cost_usd")")"
+cost_cap="$(strip_scalar "$(yaml_value_after_key "max_estimated_cost_eur")")"
 max_units="$(strip_scalar "$(yaml_value_after_key "max_units")")"
 require_cache="$(strip_scalar "$(yaml_value_after_key "require_cache")")"
 require_raw_logging="$(strip_scalar "$(yaml_value_after_key "require_raw_response_logging")")"
@@ -117,7 +109,7 @@ require_manifest="$(strip_scalar "$(yaml_value_after_key "require_manifest")")"
 [[ -n "$model" ]] || fail "model is required in model profile: $profile_name"
 [[ -n "$enable_flag_env" ]] || fail "enable_flag_env is required in model profile: $profile_name"
 [[ -n "$key_env_var" ]] || fail "key_env_var is required in model profile: $profile_name"
-[[ -n "$cost_cap" ]] || fail "cost_controls.max_estimated_cost_usd is required"
+[[ -n "$cost_cap" ]] || fail "cost_controls.max_estimated_cost_eur is required"
 [[ -n "$max_units" ]] || fail "cost_controls.max_units is required"
 [[ "$max_units" -le 5 ]] || fail "pilot max_units must be tiny; got $max_units"
 [[ "$require_cache" == "true" ]] || fail "cost_controls.require_cache must be true"
@@ -130,34 +122,24 @@ printf 'provider: %s\n' "$provider"
 printf 'model_profile: %s\n' "$profile_name"
 printf 'model: %s\n' "$model"
 printf 'max_units: %s\n' "$max_units"
-printf 'cost_cap_usd: %s\n' "$cost_cap"
+printf 'cost_cap_eur: %s\n' "$cost_cap"
 
 printf '\n==> validate pilot config\n'
 "$WIKICODE" validate-config --config "$CONFIG_PATH"
 
 printf '\n==> dry-run cost estimate without submitting\n'
-batch_output="$("$WIKICODE" prepare-batch --config "$CONFIG_PATH" --task "$TASK")"
-printf '%s\n' "$batch_output"
-cost_estimate_path="$(printf '%s\n' "$batch_output" | awk -F': ' '$1 == "cost_estimate" {print $2; exit}')"
+cost_output="$("$WIKICODE" estimate-cost --config "$CONFIG_PATH" --override-cost-limit)"
+printf '%s\n' "$cost_output"
+cost_estimate_path="$(printf '%s\n' "$cost_output" | awk -F': ' '$1 == "cost_estimate" {print $2; exit}')"
+estimated_cost="$(printf '%s\n' "$cost_output" | awk -F': ' '$1 == "estimated_cost_eur" {print $2; exit}')"
 [[ -n "$cost_estimate_path" && -f "$cost_estimate_path" ]] || fail "cost estimate file was not created"
-prompt_tokens="$(extract_json_number "$cost_estimate_path" "approx_prompt_tokens")"
-request_count="$(extract_json_number "$cost_estimate_path" "request_count")"
-[[ -n "$prompt_tokens" && -n "$request_count" ]] || fail "could not read token estimate"
-
-estimated_cost="$(
-  awk -v prompt="$prompt_tokens" \
-      -v requests="$request_count" \
-      -v input_rate="$input_rate" \
-      -v output_rate="$output_rate" \
-      -v output_tokens="$max_output_tokens" \
-      'BEGIN {printf "%.8f", (prompt * input_rate / 1000000) + (requests * output_tokens * output_rate / 1000000)}'
-)"
+[[ -n "$estimated_cost" ]] || fail "could not read EUR cost estimate"
 
 printf '\nprovider: %s\n' "$provider"
 printf 'model_profile: %s\n' "$profile_name"
 printf 'model: %s\n' "$model"
-printf 'estimated_cost_usd: %s\n' "$estimated_cost"
-printf 'cost_cap_usd: %s\n' "$cost_cap"
+printf 'estimated_cost_eur: %s\n' "$estimated_cost"
+printf 'cost_cap_eur: %s\n' "$cost_cap"
 
 awk -v estimate="$estimated_cost" -v cap="$cost_cap" 'BEGIN {exit (estimate <= cap ? 0 : 1)}' \
   || fail "estimated cost $estimated_cost exceeds cap $cost_cap"

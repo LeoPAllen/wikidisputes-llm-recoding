@@ -9,7 +9,7 @@ from wikidisputes_coding.audit import codebook_manifest_metadata
 from wikidisputes_coding.batch import prepare_batch
 from wikidisputes_coding.batch_results import parse_batch_results
 from wikidisputes_coding.config import format_validation_result, validate_config
-from wikidisputes_coding.cost import estimate_cost
+from wikidisputes_coding.cost import estimate_cost, format_cost_estimate
 from wikidisputes_coding.external_paths import (
     DEFAULT_PATHS_CONFIG,
     read_external_paths,
@@ -85,6 +85,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Estimate no-API request volume and approximate token/cost totals.",
     )
     estimate_parser.add_argument("--config", required=True, help="Coding config YAML file.")
+    estimate_parser.add_argument("--pricing", help="Optional pricing YAML file.")
+    estimate_parser.add_argument(
+        "--override-cost-limit",
+        action="store_true",
+        help="Print the estimate even if it exceeds cost_controls.max_estimated_cost_eur.",
+    )
 
     codebook_hash_parser = subparsers.add_parser(
         "codebook-hash",
@@ -149,7 +155,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         return run_command(Path(args.config), args.provider, args.run_id)
     if args.command == "estimate-cost":
-        return estimate_cost_command(Path(args.config))
+        return estimate_cost_command(
+            Path(args.config),
+            Path(args.pricing) if args.pricing else None,
+            args.override_cost_limit,
+        )
     if args.command == "codebook-hash":
         return codebook_hash_command(Path(args.manifest))
     if args.command == "prepare-batch":
@@ -240,18 +250,22 @@ def run_command(config_path: Path, provider: str, run_id: str | None = None) -> 
     return 0
 
 
-def estimate_cost_command(config_path: Path) -> int:
+def estimate_cost_command(
+    config_path: Path, pricing_path: Path | None = None, override_cost_limit: bool = False
+) -> int:
     try:
-        artifacts = estimate_cost(config_path=config_path)
+        artifacts = estimate_cost(
+            config_path=config_path,
+            pricing_path=pricing_path,
+            override_cost_limit=override_cost_limit,
+        )
     except ValueError as exc:
         print(f"error: {exc}")
         return 1
-    print(f"run_id: {artifacts.run_id}")
-    print(f"cost_estimate: {artifacts.estimate_path}")
-    print(f"request_count: {artifacts.estimate['request_count']}")
-    print(f"approx_total_tokens: {artifacts.estimate['approx_total_tokens']}")
-    print(f"estimated_cost_usd: {artifacts.estimate['estimated_cost_usd']}")
-    print("status: ok")
+    print(format_cost_estimate(artifacts))
+    if artifacts.blocked:
+        print("error: estimated EUR cost exceeds cost_controls.max_estimated_cost_eur")
+        return 2
     return 0
 
 

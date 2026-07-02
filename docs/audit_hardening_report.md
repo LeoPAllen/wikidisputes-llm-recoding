@@ -12,6 +12,7 @@ This pass treated the project as a reproducible measurement-instrument pipeline.
 - Run rows and manifests preserve codebook, prompt, schema, model, cache, input hash, context hash, response hash, and no-API flags.
 - `wikicode codebook-hash` computes the manifest-scoped codebook hash.
 - `wikicode estimate-cost` provides offline request/token/cost estimates.
+- `codex/24-resolve-cost-and-hardening` supersedes PR #15 by folding its dry-run EUR estimator behavior into this hardened no-API pipeline instead of keeping a duplicate cost module.
 - Validation, adjudication, stability, batch parsing, and sequence features use the canonical output format.
 
 ## Intentionally Not Implemented

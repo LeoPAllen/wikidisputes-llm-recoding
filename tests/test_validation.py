@@ -30,6 +30,9 @@ def test_validate_run_computes_many_to_many_metrics(tmp_path):
 
     assert report.report_path is not None
     assert report.report_path.exists()
+    assert report.csv_path is not None
+    assert report.csv_path.exists()
+    assert "level,task,label" in report.csv_path.read_text(encoding="utf-8")
     staking = next(
         row for row in report.metrics["per_label"]
         if row["task"] == "knowledge_staking" and row["label"] == "staking"

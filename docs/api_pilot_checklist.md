@@ -2,7 +2,7 @@
 
 This checklist is for a future tiny API pilot. It does not authorize full-scale API coding.
 
-The current guard script performs preflight checks, writes an offline request batch, estimates cost, verifies required environment variables, and stops before any real API call.
+The current guard script performs preflight checks, runs an offline EUR cost estimate, verifies required environment variables, and stops before any real API call.
 
 ```sh
 bash scripts/run_pilot_guarded.sh --i-understand-this-will-use-api-credits
@@ -14,14 +14,14 @@ bash scripts/run_pilot_guarded.sh --i-understand-this-will-use-api-credits
 - Run one task only unless a later review explicitly expands scope.
 - Keep `cost_controls.max_units` tiny. The guard script refuses values above 5.
 - Use a tiny real or synthetic sample only.
-- Run `wikicode prepare-batch` first and inspect `cost_estimate.json`.
+- Run `wikicode estimate-cost` first. Then run `wikicode prepare-batch` and inspect request JSONL if a pilot is still justified.
 
 ## Required Cost Controls
 
-- `cost_controls.max_estimated_cost_usd` must be present.
+- `cost_controls.max_estimated_cost_eur` must be present. `max_estimated_cost_usd` is deprecated and should not be used for new pilot configs.
 - The computed estimate must be less than or equal to the cap.
 - The script prints provider, model profile, model, estimate, and cap before any possible live call.
-- Pricing in `configs/coding.pilot.example.yaml` is an example placeholder and must be reviewed before a real pilot.
+- Pricing in `configs/coding.pilot.example.yaml` and `configs/pricing.example.yaml` is illustrative placeholder material and must be reviewed before a real pilot.
 
 ## Required Runtime Guards
 

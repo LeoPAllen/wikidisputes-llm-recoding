@@ -6,6 +6,8 @@ from typing import Any
 
 import yaml
 
+from wikidisputes_coding.audit import codebook_manifest_metadata
+
 
 SECRET_KEY_FRAGMENTS = (
     "api_key",
@@ -138,8 +140,27 @@ def _validate_codebook(config: dict[str, Any], repo_root: Path, result: ConfigVa
     if not codebook.get("version"):
         result.errors.append("codebook.version is required")
     manifest_path = codebook.get("manifest_path")
-    if not manifest_path or not _resolve(str(manifest_path), repo_root).exists():
+    manifest = _resolve(str(manifest_path), repo_root) if manifest_path else None
+    if not manifest_path or manifest is None or not manifest.exists():
         result.errors.append(f"codebook manifest does not exist: {manifest_path}")
+    else:
+        try:
+            meta = codebook_manifest_metadata(manifest, repo_root)
+            if not meta["codebook_hash_matches_manifest"]:
+                message = (
+                    "computed codebook hash does not match manifest current_hash: "
+                    f"{meta['codebook_hash']} != {meta['codebook_manifest_current_hash']}"
+                )
+                if codebook.get("strict_hash_check") is True:
+                    result.errors.append(message)
+                else:
+                    result.warnings.append(message)
+        except (FileNotFoundError, ValueError) as exc:
+            message = f"could not compute codebook hash: {exc}"
+            if codebook.get("strict_hash_check") is True:
+                result.errors.append(message)
+            else:
+                result.warnings.append(message)
     files = codebook.get("files")
     if not isinstance(files, list) or not files:
         result.errors.append("codebook.files must list versioned codebook files")
@@ -195,3 +216,8 @@ def _validate_cost_controls(config: dict[str, Any], result: ConfigValidationResu
     cost_controls = config.get("cost_controls")
     if not isinstance(cost_controls, dict) or not cost_controls:
         result.errors.append("cost_controls must be present")
+        return
+    if cost_controls.get("max_estimated_cost_usd") not in {None, ""}:
+        result.warnings.append(
+            "cost_controls.max_estimated_cost_usd is deprecated; use max_estimated_cost_eur"
+        )
