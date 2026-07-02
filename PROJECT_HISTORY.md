@@ -2,6 +2,17 @@
 
 ## 2026-07-01
 
+- Branch: `codex/22-final-docs-pass`.
+- Files touched: `README.md`, `docs/development_workflow.md`, `docs/release_checklist.md`, and `PROJECT_HISTORY.md`.
+- Reworked README into a final operational overview covering purpose, repo layout, path policy, setup, no-API quickstart, tiny-real workflow, codebook versioning, validation workflow, provider setup, guarded API pilot warning, common commands, and links to developer/release guidance.
+- Added `docs/development_workflow.md` documenting branch naming, PR review expectations, tests, output locations, what never to commit, and how to update `PROJECT_HISTORY.md`.
+- Added `docs/release_checklist.md` with gates for codebook changes, API pilots, full-corpus runs, and using labels in paper analyses.
+- Checks run: `pwd`, `git status --short`, `git checkout main`, `git pull`, `git checkout -b codex/22-final-docs-pass`, `bash scripts/smoke_no_api.sh`, `pytest -q`, `.venv/bin/pytest -q`, `git diff --stat`, and `git status --short`.
+- CLI/test status: `bash scripts/smoke_no_api.sh` passed using `.venv/bin/wikicode` and `.venv/bin/python`; plain `pytest -q` failed because `pytest` is not installed on PATH in this shell; `.venv/bin/pytest -q` passed with `86 passed`.
+- Verification: the smoke run produced only ignored local artifacts and did not change tracked synthetic fixtures; documentation changes only, no API calls and no sibling writes.
+
+## 2026-07-01
+
 - Branch: `codex/21-literature-measurement-basis`.
 - Files touched: `docs/literature_measurement_basis.md`, `README.md`, and `PROJECT_HISTORY.md`.
 - Added a concise repo-internal measurement basis document for implementation and auditability. It states that LLM labels are fallible measurements, the human-authored codebook controls construct meaning, WikiTactics is a benchmark/bridge rather than final ground truth, validation requires human-coded theory labels, prompt/model sensitivity should be reported, downstream sequence estimates should be checked for robustness to annotation choices, cost controls are part of research design, and every run must preserve key provenance.
