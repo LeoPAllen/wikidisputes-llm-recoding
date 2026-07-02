@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from wikidisputes_coding import __version__
@@ -17,6 +18,8 @@ from wikidisputes_coding.external_paths import (
 )
 from wikidisputes_coding.features import build_sequence_features
 from wikidisputes_coding.ingest.prepare import prepare_coding_units_from_config
+from wikidisputes_coding.pilot_guard import format_shell_assignments, pilot_guard_config
+from wikidisputes_coding.readiness import build_readiness_report
 from wikidisputes_coding.runner import run_offline_coding
 from wikidisputes_coding.stability import build_stability_report
 from wikidisputes_coding.validation import validate_run
@@ -98,6 +101,29 @@ def build_parser() -> argparse.ArgumentParser:
     )
     codebook_hash_parser.add_argument("--manifest", required=True, help="Codebook manifest YAML file.")
 
+    readiness_parser = subparsers.add_parser(
+        "readiness-report",
+        help="Write a machine-readable no-API readiness report.",
+    )
+    readiness_parser.add_argument("--config", required=True, help="Coding config YAML file.")
+    readiness_parser.add_argument(
+        "--output",
+        help="Output JSON path. Defaults to outputs/readiness/readiness_report.json.",
+    )
+
+    pilot_guard_parser = subparsers.add_parser(
+        "pilot-guard-config",
+        help="Render guarded-pilot config values parsed with the safe YAML loader.",
+    )
+    pilot_guard_parser.add_argument("--config", required=True, help="Pilot config YAML file.")
+    pilot_guard_parser.add_argument("--task", required=True, help="Configured task.")
+    pilot_guard_parser.add_argument(
+        "--format",
+        choices=["json", "shell"],
+        default="json",
+        help="Output format for script consumption.",
+    )
+
     prepare_batch_parser = subparsers.add_parser(
         "prepare-batch",
         help="Prepare offline provider batch JSONL without submitting it.",
@@ -162,6 +188,13 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.command == "codebook-hash":
         return codebook_hash_command(Path(args.manifest))
+    if args.command == "readiness-report":
+        return readiness_report_command(
+            Path(args.config),
+            Path(args.output) if args.output else None,
+        )
+    if args.command == "pilot-guard-config":
+        return pilot_guard_config_command(Path(args.config), args.task, args.format)
     if args.command == "prepare-batch":
         return prepare_batch_command(Path(args.config), args.task)
     if args.command == "parse-batch-results":
@@ -281,6 +314,26 @@ def codebook_hash_command(manifest_path: Path) -> int:
     print(f"matches_manifest: {str(meta['codebook_hash_matches_manifest']).lower()}")
     print("status: ok" if meta["codebook_hash_matches_manifest"] else "status: warning")
     return 0 if meta["codebook_hash_matches_manifest"] else 1
+
+
+def readiness_report_command(config_path: Path, output_path: Path | None = None) -> int:
+    report = build_readiness_report(config_path=config_path, output_path=output_path)
+    payload = {**report.report, "output_path": str(report.output_path)}
+    print(json.dumps(payload, sort_keys=True, indent=2))
+    return 0 if report.report["config_valid"] else 1
+
+
+def pilot_guard_config_command(config_path: Path, task: str, output_format: str) -> int:
+    try:
+        values = pilot_guard_config(config_path, task)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    if output_format == "shell":
+        print(format_shell_assignments(values))
+    else:
+        print(json.dumps(values, sort_keys=True, indent=2))
+    return 0
 
 
 def prepare_batch_command(config_path: Path, task: str) -> int:

@@ -31,6 +31,21 @@ For `v0.1.0`, hash these files in path order:
 
 The manifest records the current hash. Outputs must copy the manifest hash exactly.
 
+Validate the current manifest hash with:
+
+```sh
+wikicode codebook-hash --manifest codebooks/manifest.yaml
+```
+
+Run configs may opt into strict validation:
+
+```yaml
+codebook:
+  strict_hash_check: true
+```
+
+When strict checking is true, `wikicode validate-config --config ...` fails if the computed hash differs from the manifest `current_hash`. When strict checking is false or absent, the same mismatch is reported as a warning so older or fixture-only configs can still be inspected.
+
 ## Output Requirement
 
 Any row in `gold_labels_long`, `prior_label_bridge`, or downstream coding output must include `codebook_version` and `codebook_hash`.
