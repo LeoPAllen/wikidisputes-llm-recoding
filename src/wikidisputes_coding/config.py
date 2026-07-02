@@ -92,7 +92,7 @@ def _validate_no_secret_values(value: Any, result: ConfigValidationResult, prefi
         for key, nested in value.items():
             key_path = f"{prefix}.{key}" if prefix else str(key)
             lower_key = str(key).lower()
-            if any(fragment in lower_key for fragment in SECRET_KEY_FRAGMENTS):
+            if _is_secret_like_key(lower_key):
                 result.errors.append(f"secret-like key is not allowed in config: {key_path}")
             _validate_no_secret_values(nested, result, key_path)
     elif isinstance(value, list):
@@ -221,3 +221,9 @@ def _validate_cost_controls(config: dict[str, Any], result: ConfigValidationResu
         result.warnings.append(
             "cost_controls.max_estimated_cost_usd is deprecated; use max_estimated_cost_eur"
         )
+
+
+def _is_secret_like_key(lower_key: str) -> bool:
+    if "tokens" in lower_key:
+        return False
+    return any(fragment in lower_key for fragment in SECRET_KEY_FRAGMENTS)

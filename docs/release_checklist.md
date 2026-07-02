@@ -9,6 +9,7 @@ Use this checklist before changing measurement definitions, running costly workf
 - Do not rewrite old versions except for recorded patch-level corrections.
 - Update codebook files, examples, schemas, prompts, and tests together when the output contract changes.
 - Recompute and record the codebook hash.
+- Run `wikicode validate-config --config CONFIG` with `codebook.strict_hash_check: true` before using changed codebooks in a run.
 - Confirm downstream outputs preserve `codebook_version` and codebook hash.
 - Run prompt/schema/model tests affected by the change.
 - Update docs and `PROJECT_HISTORY.md`.
@@ -16,6 +17,7 @@ Use this checklist before changing measurement definitions, running costly workf
 ## Before Running API Pilot
 
 - Confirm no-API smoke workflow passes.
+- Run `wikicode readiness-report --config configs/coding.default.yaml` and review remaining manual requirements.
 - Confirm tiny-real smoke workflow passes or skips with a clear local-path message.
 - Use a tiny sample and one task unless explicitly reviewed.
 - Run `wikicode estimate-cost` first, then `wikicode prepare-batch` and inspect request JSONL.

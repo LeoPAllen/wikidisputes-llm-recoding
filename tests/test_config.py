@@ -15,6 +15,22 @@ def test_default_config_validates():
     assert result.ok, result.errors
 
 
+def test_default_config_strict_codebook_hash_check_matches(tmp_path):
+    config_path = tmp_path / "strict_match.yaml"
+    default_text = (REPO_ROOT / "configs/coding.default.yaml").read_text(encoding="utf-8")
+    config_path.write_text(
+        default_text.replace(
+            "  manifest_path: codebooks/manifest.yaml",
+            "  manifest_path: codebooks/manifest.yaml\n  strict_hash_check: true",
+        ),
+        encoding="utf-8",
+    )
+
+    result = validate_config(config_path, repo_root=REPO_ROOT)
+
+    assert result.ok, result.errors
+
+
 def test_tiny_real_example_config_validates():
     result = validate_config(
         REPO_ROOT / "configs/coding.tiny_real.example.yaml", repo_root=REPO_ROOT
@@ -196,6 +212,37 @@ hash_scope:
 
     assert not result.ok
     assert any("computed codebook hash does not match" in error for error in result.errors)
+
+
+def test_config_codebook_hash_mismatch_warns_without_strict(tmp_path):
+    config_path = tmp_path / "loose_hash.yaml"
+    default_text = (REPO_ROOT / "configs/coding.default.yaml").read_text(encoding="utf-8")
+    manifest_path = tmp_path / "manifest.yaml"
+    codebook_path = tmp_path / "codebook.md"
+    codebook_path.write_text("changed\n", encoding="utf-8")
+    manifest_path.write_text(
+        f"""
+current_version: test
+current_hash: "not-the-computed-hash"
+hash_scope:
+  - {codebook_path}
+""".strip(),
+        encoding="utf-8",
+    )
+    config_text = default_text.replace(
+        "  manifest_path: codebooks/manifest.yaml",
+        f"  manifest_path: {manifest_path}",
+    ).replace(
+        "    - codebooks/v0.1.0/knowledge_staking.md",
+        f"    - {codebook_path}",
+        1,
+    )
+    config_path.write_text(config_text, encoding="utf-8")
+
+    result = validate_config(config_path, repo_root=REPO_ROOT)
+
+    assert result.ok, result.errors
+    assert any("computed codebook hash does not match" in warning for warning in result.warnings)
 
 
 def test_tests_do_not_create_paths_local():

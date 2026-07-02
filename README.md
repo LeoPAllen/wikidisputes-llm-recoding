@@ -111,6 +111,10 @@ bash scripts/run_pilot_guarded.sh --i-understand-this-will-use-api-credits
 
 It validates the pilot config, runs an offline EUR cost estimate, checks cost caps and required env vars, prints provider/model/cost details, and stops before any real API call. Live provider execution remains unwired until explicitly authorized. See [docs/api_pilot_checklist.md](docs/api_pilot_checklist.md).
 
+## Current Readiness Status
+
+Ready for no-API smoke testing, synthetic/tiny-real fixture workflows, codebook/prompt/schema validation, mock coding, cost estimation, validation, adjudication, and sequence-feature export. Not yet wired for live API execution or full-corpus production recoding.
+
 ## Common Commands
 
 ```sh
@@ -121,6 +125,7 @@ wikicode validate-config --config configs/coding.default.yaml
 wikicode codebook-hash --manifest codebooks/manifest.yaml
 wikicode estimate-cost --config configs/coding.default.yaml
 wikicode estimate-cost --config configs/coding.default.yaml --pricing configs/pricing.example.yaml
+wikicode readiness-report --config configs/coding.default.yaml
 wikicode prepare-units --config configs/coding.default.yaml
 wikicode run --config configs/coding.default.yaml --provider mock
 wikicode validate-run --run-dir outputs/coding_runs/RUN_ID --gold tests/fixtures/synthetic_gold.csv

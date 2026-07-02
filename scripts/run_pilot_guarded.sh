@@ -31,49 +31,6 @@ resolve_wikicode() {
   fail "wikicode not found. Activate an environment with wikidisputes-coding installed, or run python -m pip install -e '.[dev]'."
 }
 
-yaml_value_after_key() {
-  local key="$1"
-  awk -F':' -v key="$key" '$1 ~ "^[[:space:]]*" key "[[:space:]]*$" {sub(/^[[:space:]]*/, "", $2); print $2; exit}' "$CONFIG_PATH"
-}
-
-profile_value() {
-  local profile="$1"
-  local key="$2"
-  awk -F':' -v profile="$profile" -v key="$key" '
-    $1 ~ "^[[:space:]]*" profile "[[:space:]]*$" {in_profile=1; next}
-    in_profile && $0 ~ /^[[:space:]]{2}[A-Za-z0-9_]+:/ {exit}
-    in_profile && $1 ~ "^[[:space:]]*" key "[[:space:]]*$" {
-      sub(/^[[:space:]]*/, "", $2)
-      print $2
-      exit
-    }
-  ' "$CONFIG_PATH"
-}
-
-task_model_profile() {
-  local task="$1"
-  awk -F':' -v task="$task" '
-    $1 ~ "^[[:space:]]*" task "[[:space:]]*$" {in_task=1; next}
-    in_task && $0 ~ /^[[:space:]]{2}[A-Za-z0-9_]+:/ {exit}
-    in_task && $1 ~ /^[[:space:]]*model_profile[[:space:]]*$/ {
-      sub(/^[[:space:]]*/, "", $2)
-      print $2
-      exit
-    }
-  ' "$CONFIG_PATH"
-}
-
-strip_scalar() {
-  local value="$1"
-  value="${value%%#*}"
-  value="$(printf '%s' "$value" | xargs)"
-  value="${value%\"}"
-  value="${value#\"}"
-  value="${value%\'}"
-  value="${value#\'}"
-  printf '%s\n' "$value"
-}
-
 has_confirmation=0
 for arg in "$@"; do
   if [[ "$arg" == "$CONFIRM_FLAG" ]]; then
@@ -92,18 +49,33 @@ WIKICODE="$(resolve_wikicode)"
 
 export PYTHONPATH="$ROOT_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
 
-profile_name="$(strip_scalar "$(task_model_profile "$TASK")")"
-[[ -n "$profile_name" ]] || fail "could not find model profile for task: $TASK"
-provider="$(strip_scalar "$(profile_value "$profile_name" "provider")")"
-model="$(strip_scalar "$(profile_value "$profile_name" "model")")"
-enable_flag_env="$(strip_scalar "$(profile_value "$profile_name" "enable_flag_env")")"
-key_env_var="$(strip_scalar "$(profile_value "$profile_name" "key_env_var")")"
-max_output_tokens="$(strip_scalar "$(profile_value "$profile_name" "max_output_tokens")")"
-cost_cap="$(strip_scalar "$(yaml_value_after_key "max_estimated_cost_eur")")"
-max_units="$(strip_scalar "$(yaml_value_after_key "max_units")")"
-require_cache="$(strip_scalar "$(yaml_value_after_key "require_cache")")"
-require_raw_logging="$(strip_scalar "$(yaml_value_after_key "require_raw_response_logging")")"
-require_manifest="$(strip_scalar "$(yaml_value_after_key "require_manifest")")"
+profile_name=""
+provider=""
+model=""
+enable_flag_env=""
+key_env_var=""
+max_output_tokens=""
+cost_cap=""
+max_units=""
+require_cache=""
+require_raw_logging=""
+require_manifest=""
+
+while IFS='=' read -r key value; do
+  case "$key" in
+    model_profile) profile_name="$value" ;;
+    provider) provider="$value" ;;
+    model) model="$value" ;;
+    enable_flag_env) enable_flag_env="$value" ;;
+    key_env_var) key_env_var="$value" ;;
+    max_output_tokens) max_output_tokens="$value" ;;
+    cost_cap_eur) cost_cap="$value" ;;
+    max_units) max_units="$value" ;;
+    require_cache) require_cache="$value" ;;
+    require_raw_response_logging) require_raw_logging="$value" ;;
+    require_manifest) require_manifest="$value" ;;
+  esac
+done < <("$WIKICODE" pilot-guard-config --config "$CONFIG_PATH" --task "$TASK" --format shell)
 
 [[ -n "$provider" ]] || fail "provider is required in model profile: $profile_name"
 [[ -n "$model" ]] || fail "model is required in model profile: $profile_name"
@@ -130,8 +102,14 @@ printf '\n==> validate pilot config\n'
 printf '\n==> dry-run cost estimate without submitting\n'
 cost_output="$("$WIKICODE" estimate-cost --config "$CONFIG_PATH" --override-cost-limit)"
 printf '%s\n' "$cost_output"
-cost_estimate_path="$(printf '%s\n' "$cost_output" | awk -F': ' '$1 == "cost_estimate" {print $2; exit}')"
-estimated_cost="$(printf '%s\n' "$cost_output" | awk -F': ' '$1 == "estimated_cost_eur" {print $2; exit}')"
+cost_estimate_path=""
+estimated_cost=""
+while IFS= read -r line; do
+  case "$line" in
+    cost_estimate:\ *) cost_estimate_path="${line#cost_estimate: }" ;;
+    estimated_cost_eur:\ *) estimated_cost="${line#estimated_cost_eur: }" ;;
+  esac
+done <<< "$cost_output"
 [[ -n "$cost_estimate_path" && -f "$cost_estimate_path" ]] || fail "cost estimate file was not created"
 [[ -n "$estimated_cost" ]] || fail "could not read EUR cost estimate"
 

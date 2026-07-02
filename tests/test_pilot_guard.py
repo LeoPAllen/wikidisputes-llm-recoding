@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 
 
@@ -29,6 +30,42 @@ def test_guarded_pilot_script_has_required_refusals_and_stop_point():
     assert "model_profile:" in text
     assert "estimated_cost_eur:" in text
     assert "stopped_before_real_api_call" in text
+    assert "pilot-guard-config" in text
+    assert "awk -F" not in text
+
+
+def test_guarded_pilot_refuses_without_confirmation():
+    result = subprocess.run(
+        ["bash", str(SCRIPT_PATH)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
+    assert "refusing to run without explicit confirmation flag" in result.stderr
+
+
+def test_guarded_pilot_preflight_stops_on_missing_env_vars():
+    env = {
+        **os.environ,
+        "PYTHONPATH": f"{REPO_ROOT / 'src'}{os.pathsep}{os.environ.get('PYTHONPATH', '')}",
+    }
+    env.pop("WIKIDISPUTES_ENABLE_OPENAI_COMPATIBLE", None)
+    env.pop("OPENAI_API_KEY", None)
+    result = subprocess.run(
+        ["bash", str(SCRIPT_PATH), "--i-understand-this-will-use-api-credits"],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
+    assert "estimated_cost_eur:" in result.stdout
+    assert "required enable flag is missing or not 1" in result.stderr
 
 
 def test_pilot_config_is_tiny_and_guarded():
